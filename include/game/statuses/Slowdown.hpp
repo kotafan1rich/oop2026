@@ -11,6 +11,7 @@ class Slowdown final : public Status {
    public:
     explicit Slowdown(int turns = defaultSlowdownDuration);
     StatusType getType() const override;
+    StatusState getState() const override;
     bool isExpire() const override;
     void repeat(const Status& status) override;
     bool blocksMovement() const override;

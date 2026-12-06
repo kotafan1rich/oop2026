@@ -29,3 +29,7 @@ std::unique_ptr<Status> Heal::createAppliedStatus(int value) {
 }
 
 void Heal::upgrade() { healCount_ += healUpgradeAmount; }
+
+AbilityState Heal::getState() const {
+    return {getType(), cost_, range_, healCount_, std::nullopt};
+}

@@ -52,3 +52,7 @@ std::unique_ptr<Status> Splash::createAppliedStatus() {
 }
 
 void Splash::upgrade() { range_ += splashRangeUpgrade; }
+
+AbilityState Splash::getState() const {
+    return {getType(), cost_, range_, 0, appliedStatusConfig_};
+}

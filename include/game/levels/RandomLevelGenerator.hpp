@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "game/levels/CellStatusGenerator.hpp"
+#include "game/levels/LevelGeneratorState.hpp"
 #include "game/world/World.hpp"
 
 constexpr int randomWallPercent = 15;
@@ -29,4 +30,5 @@ class RandomLevelGenerator {
    public:
     RandomLevelGenerator();
     Point generate(World& world, int level);
+    LevelGeneratorState getState() const;
 };

@@ -77,6 +77,8 @@ class World {
 
     std::optional<GameEvent> popEvent();
     void pushEvent(GameEvent event);
+    std::queue<GameEvent> getEvents() const;
+    std::string getRandomState() const;
 
     void addRobot(std::unique_ptr<Robot> robot);
     bool attackRobots(Robot& owner, Robot& target);

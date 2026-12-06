@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <nlohmann/json.hpp>
 
 #include "terminal/Terminal.hpp"
 
@@ -13,6 +14,10 @@ const std::string abilityHintText = "  Ability ";
 const std::string modeHintText = "  Mode ";
 const std::string itemsHintText = "Items ";
 const std::string quitHintText = "  Quit ";
+const std::string saveHintText = "  Save ";
+const std::string bindingsJsonField = "bindings";
+const std::string commandJsonField = "command";
+const std::string keyJsonField = "key";
 
 enum class Command {
     Up,
@@ -27,6 +32,7 @@ enum class Command {
     UseHealthItem,
     UseEnergyItem,
     UseAttackItem,
+    Save,
     None,
 };
 
@@ -54,7 +60,7 @@ class Input {
     char parseKey(const std::string& name) const;
     std::string keyName(char key) const;
     std::string getKeyName(Command command) const;
-    bool readBinding(const std::string& line,
+    bool readBinding(const nlohmann::json& data,
                      std::vector<KeyBinding>& loadedBindings) const;
     bool addBinding(const std::string& commandName, char key,
                     std::vector<KeyBinding>& loadedBindings) const;

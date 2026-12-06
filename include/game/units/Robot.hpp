@@ -90,6 +90,7 @@ class Robot {
     void addStatus(std::unique_ptr<Status> status);
     void addPendingStatus(std::unique_ptr<Status> status);
     const std::vector<std::unique_ptr<Status>>& getAllStatuses() const;
+    const std::vector<std::unique_ptr<Status>>& getPendingStatuses() const;
     std::optional<std::reference_wrapper<Status>> getStatus(
         StatusType statusType) const;
     void clearExpiredStatuses();

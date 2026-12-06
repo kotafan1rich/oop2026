@@ -23,3 +23,7 @@ int Shield::absorbDamage(int damage) {
     remainingShield_ -= absorbed;
     return damage - absorbed;
 }
+
+StatusState Shield::getState() const {
+    return {getType(), 0, remainingShield_};
+}

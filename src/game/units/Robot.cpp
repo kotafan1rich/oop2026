@@ -154,6 +154,10 @@ const std::vector<std::unique_ptr<Status>>& Robot::getAllStatuses() const {
     return statuses_;
 }
 
+const std::vector<std::unique_ptr<Status>>& Robot::getPendingStatuses() const {
+    return pendingStatuses_;
+}
+
 std::optional<std::reference_wrapper<Status>> Robot::getStatus(
     StatusType statusType) const {
     for (auto& currentStatus : statuses_) {

@@ -13,3 +13,7 @@ void ItemPickup::apply(Player& player) {
         collected_ = true;
     }
 }
+
+StatusState ItemPickup::getState() const {
+    return {getType(), 0, static_cast<int>(item_), collected_};
+}

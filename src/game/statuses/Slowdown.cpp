@@ -20,3 +20,5 @@ void Slowdown::onTurnEnd(Robot&) {
         --remainingTurns_;
     }
 }
+
+StatusState Slowdown::getState() const { return {getType(), remainingTurns_}; }

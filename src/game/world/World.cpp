@@ -4,6 +4,7 @@
 #include <cmath>
 #include <exception>
 #include <queue>
+#include <sstream>
 
 #include "game/navigation/PathFinder.hpp"
 #include "game/statuses/Burning.hpp"
@@ -20,7 +21,8 @@ World::World(int height, int width) : pathFinder_(*this) {
 }
 
 void World::resize(int height, int width) {
-    if (player_ || !robots_.empty() || !factories_.empty() || !events_.empty()) {
+    if (player_ || !robots_.empty() || !factories_.empty() ||
+        !events_.empty()) {
         throw std::logic_error(occupiedWorldResizeText);
     }
     height_ = std::clamp(height, minHeight, maxHeight);
@@ -113,6 +115,14 @@ std::optional<GameEvent> World::popEvent() {
 }
 
 void World::pushEvent(GameEvent event) { events_.push(event); }
+
+std::queue<GameEvent> World::getEvents() const { return events_; }
+
+std::string World::getRandomState() const {
+    std::ostringstream state;
+    state << generator_;
+    return state.str();
+}
 
 void World::addRobot(std::unique_ptr<Robot> robot) {
     if (!robot) {

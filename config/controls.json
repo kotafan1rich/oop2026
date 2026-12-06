@@ -1,0 +1,52 @@
+{
+    "bindings": [
+        {
+            "command": "Up",
+            "key": "w"
+        },
+        {
+            "command": "Down",
+            "key": "s"
+        },
+        {
+            "command": "Right",
+            "key": "d"
+        },
+        {
+            "command": "Left",
+            "key": "a"
+        },
+        {
+            "command": "Wait",
+            "key": "r"
+        },
+        {
+            "command": "Quit",
+            "key": "q"
+        },
+        {
+            "command": "Use",
+            "key": "e"
+        },
+        {
+            "command": "NextBacklightingMode",
+            "key": "TAB"
+        },
+        {
+            "command": "UseHealthItem",
+            "key": "1"
+        },
+        {
+            "command": "UseEnergyItem",
+            "key": "2"
+        },
+        {
+            "command": "UseAttackItem",
+            "key": "3"
+        },
+        {
+            "command": "Save",
+            "key": "k"
+        }
+    ]
+}

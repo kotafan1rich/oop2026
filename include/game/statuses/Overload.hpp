@@ -8,6 +8,7 @@ class Overload final : public Status {
 
    public:
     StatusType getType() const override;
+    StatusState getState() const override;
     bool isExpire() const override;
     void repeat(const Status& status) override;
     bool blockAbilityAttempt() override;

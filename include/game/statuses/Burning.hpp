@@ -12,6 +12,7 @@ class Burning final : public Status {
    public:
     explicit Burning(int turns, int damage = defaultBurningDamage);
     StatusType getType() const override;
+    StatusState getState() const override;
     bool isExpire() const override;
     void repeat(const Status& status) override;
     void onTurnEnd(Robot& owner) override;

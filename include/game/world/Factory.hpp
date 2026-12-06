@@ -43,6 +43,8 @@ class Factory {
 
     int getHeight() const;
     int getWidth() const;
+    int getStepCounter() const;
+    const RobotConfig& getRobotConfig() const;
 
     AbilityType getRandomAbility(std::mt19937& generator);
 

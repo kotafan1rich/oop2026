@@ -1,5 +1,9 @@
 #include "game/levels/PresetLevelGenerator.hpp"
 
+LevelGeneratorState PresetLevelGenerator::getState() const {
+    return {presetModeName, {}, {}, statusGenerator_.getRandomState()};
+}
+
 Point PresetLevelGenerator::generate(World& world, int level) {
     createBorders(world);
     createWalls(world);

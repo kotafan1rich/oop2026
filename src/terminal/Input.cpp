@@ -1,7 +1,6 @@
 #include "terminal/Input.hpp"
 
 #include <fstream>
-#include <sstream>
 
 char Input::parseKey(const std::string& name) const {
     if (name == spaceKeyName) return ' ';
@@ -18,9 +17,7 @@ std::string Input::keyName(char key) const {
     return std::string(1, key);
 }
 
-Input::Input(Terminal& terminal) : terminal_(terminal) {
-    setDefaultBindings();
-}
+Input::Input(Terminal& terminal) : terminal_(terminal) { setDefaultBindings(); }
 
 Input::~Input() {}
 
@@ -37,6 +34,7 @@ void Input::setDefaultBindings() {
         {"UseHealthItem", Command::UseHealthItem, '1'},
         {"UseEnergyItem", Command::UseEnergyItem, '2'},
         {"UseAttackItem", Command::UseAttackItem, '3'},
+        {"Save", Command::Save, 'k'},
     };
 }
 
@@ -45,37 +43,35 @@ bool Input::loadBindings(const std::string& path) {
     std::ifstream file(path);
     if (!file.is_open()) return false;
 
-    std::vector<KeyBinding> loadedBindings;
-    std::string line;
-    while (std::getline(file, line)) {
-        if (!readBinding(line, loadedBindings)) return false;
+    try {
+        nlohmann::json document = nlohmann::json::parse(file);
+        const nlohmann::json& bindings = document.at(bindingsJsonField);
+        if (!bindings.is_array() || file.bad()) return false;
+        std::vector<KeyBinding> loadedBindings;
+        for (const nlohmann::json& binding : bindings) {
+            if (!readBinding(binding, loadedBindings)) return false;
+        }
+        if (loadedBindings.size() != bindings_.size()) return false;
+        bindings_ = loadedBindings;
+        return true;
+    } catch (const nlohmann::json::exception&) {
+        return false;
     }
-
-    if (file.bad() || loadedBindings.size() != bindings_.size()) return false;
-
-    bindings_ = loadedBindings;
-    return true;
 }
 
-bool Input::readBinding(const std::string& line,
-                         std::vector<KeyBinding>& loadedBindings) const {
-    std::istringstream row(line);
-    std::string commandName;
-    if (!(row >> commandName)) return true;
-    if (commandName[0] == '#') return true;
-
-    std::string keyText;
-    std::string extra;
-    if (!(row >> keyText)) return false;
-    if (row >> extra) return false;
-
-    char key = parseKey(keyText);
+bool Input::readBinding(const nlohmann::json& data,
+                        std::vector<KeyBinding>& loadedBindings) const {
+    if (!data.is_object() || data.size() != 2) return false;
+    const nlohmann::json& command = data.at(commandJsonField);
+    const nlohmann::json& keyText = data.at(keyJsonField);
+    if (!command.is_string() || !keyText.is_string()) return false;
+    char key = parseKey(keyText.get<std::string>());
     if (key == '\0') return false;
-    return addBinding(commandName, key, loadedBindings);
+    return addBinding(command.get<std::string>(), key, loadedBindings);
 }
 
 bool Input::addBinding(const std::string& commandName, char key,
-                        std::vector<KeyBinding>& loadedBindings) const {
+                       std::vector<KeyBinding>& loadedBindings) const {
     for (const KeyBinding& binding : bindings_) {
         if (binding.name != commandName) continue;
 
@@ -93,14 +89,16 @@ bool Input::addBinding(const std::string& commandName, char key,
 std::string Input::getControlsHint() const {
     std::string hint = movementHintText + getKeyName(Command::Up) + "/" +
                        getKeyName(Command::Down) + "/" +
-                       getKeyName(Command::Left) + "/" + getKeyName(Command::Right);
+                       getKeyName(Command::Left) + "/" +
+                       getKeyName(Command::Right);
     hint += waitHintText + getKeyName(Command::Wait);
     hint += abilityHintText + getKeyName(Command::Use);
     hint += modeHintText + getKeyName(Command::NextBacklightingMode) + "\n";
     hint += itemsHintText + getKeyName(Command::UseHealthItem) + "/" +
             getKeyName(Command::UseEnergyItem) + "/" +
             getKeyName(Command::UseAttackItem);
-    hint += quitHintText + getKeyName(Command::Quit) + "\n";
+    hint += quitHintText + getKeyName(Command::Quit);
+    hint += saveHintText + getKeyName(Command::Save) + "\n";
     return hint;
 }
 
@@ -111,9 +109,7 @@ std::string Input::getKeyName(Command command) const {
     return {};
 }
 
-Command Input::getCommand() const {
-    return getCommand(terminal_.readChar());
-}
+Command Input::getCommand() const { return getCommand(terminal_.readChar()); }
 
 Command Input::getCommand(char key) const {
     if (key == '\0') return Command::Quit;

@@ -10,6 +10,7 @@ class AttackBoost final : public Status {
    public:
     AttackBoost(int turns, int bonus);
     StatusType getType() const override;
+    StatusState getState() const override;
     bool isExpire() const override;
     void repeat(const Status& status) override;
     int attackBonus() const override;

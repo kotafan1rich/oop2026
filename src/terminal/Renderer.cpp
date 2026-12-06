@@ -38,11 +38,12 @@ void Renderer::highlightCircle(const WorldView& view, int centerX, int centerY,
                                int radius) {
     for (int y = 0; y < view.height; y++) {
         for (int x = 0; x < view.width; x++) {
-            bool isEdge = isInsideCircle(x, y, centerX, centerY, radius) &&
-                          (!isInsideCircle(x - 1, y, centerX, centerY, radius) ||
-                           !isInsideCircle(x + 1, y, centerX, centerY, radius) ||
-                           !isInsideCircle(x, y - 1, centerX, centerY, radius) ||
-                           !isInsideCircle(x, y + 1, centerX, centerY, radius));
+            bool isEdge =
+                isInsideCircle(x, y, centerX, centerY, radius) &&
+                (!isInsideCircle(x - 1, y, centerX, centerY, radius) ||
+                 !isInsideCircle(x + 1, y, centerX, centerY, radius) ||
+                 !isInsideCircle(x, y - 1, centerX, centerY, radius) ||
+                 !isInsideCircle(x, y + 1, centerX, centerY, radius));
             if (isEdge) cells_[y * view.width + x].background = Color::Red;
         }
     }
@@ -124,9 +125,13 @@ std::string Renderer::getInterface(const WorldView& view, BacklightMode mode) {
               std::to_string(player.experienceToNextLevel) + "  ";
 
     buffer += "Items: Health " + std::to_string(player.healthItems) +
-              "  Energy " + std::to_string(player.energyItems) +
-              "  Attack " + std::to_string(player.attackItems) + "\n";
+              "  Energy " + std::to_string(player.energyItems) + "  Attack " +
+              std::to_string(player.attackItems) + "\n";
     buffer += controlsHint_;
+    if (!message_.empty()) {
+        if (!buffer.empty() && buffer.back() == '\n') buffer.pop_back();
+        buffer += "  " + message_ + "\n";
+    }
 
     return buffer;
 }
@@ -134,6 +139,8 @@ std::string Renderer::getInterface(const WorldView& view, BacklightMode mode) {
 void Renderer::setControlsHint(const std::string& hint) {
     controlsHint_ = hint;
 }
+
+void Renderer::setMessage(const std::string& message) { message_ = message; }
 
 std::string Renderer::getLevelProgress(const WorldView& view) const {
     std::string count = endlessLevelsText;
@@ -183,7 +190,8 @@ char Renderer::getTerrainSymbol(const CellView& cell) const {
     return icons_.unknown;
 }
 
-Color Renderer::getTerrainColor(BacklightMode mode, const CellView& cell) const {
+Color Renderer::getTerrainColor(BacklightMode mode,
+                                const CellView& cell) const {
     switch (mode) {
         case BacklightMode::WalkableCells:
             if (!cell.walkable && cell.seen) return Color::Yellow;
@@ -203,7 +211,8 @@ char Renderer::getRobotSymbol(const RobotView& robot) const {
     return icons_.enemy;
 }
 
-Color Renderer::getRobotColor(BacklightMode mode, const RobotView& robot) const {
+Color Renderer::getRobotColor(BacklightMode mode,
+                              const RobotView& robot) const {
     if (mode == BacklightMode::Enemies) {
         if (robot.sameTeam) return Color::Green;
         return Color::Red;

@@ -22,4 +22,5 @@ class CellStatusGenerator {
    public:
     CellStatusGenerator();
     void generate(World& world, int level);
+    std::string getRandomState() const;
 };

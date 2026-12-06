@@ -2,12 +2,19 @@
 
 #include <algorithm>
 #include <array>
+#include <sstream>
 
 #include "game/statuses/Burning.hpp"
 #include "game/statuses/Slowdown.hpp"
 
 CellStatusGenerator::CellStatusGenerator()
     : generator_(std::random_device{}()) {}
+
+std::string CellStatusGenerator::getRandomState() const {
+    std::ostringstream state;
+    state << generator_;
+    return state.str();
+}
 
 std::vector<Point> CellStatusGenerator::getWalkableCells(
     const World& world) const {

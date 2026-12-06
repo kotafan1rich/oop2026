@@ -13,3 +13,5 @@ bool Overload::blockAbilityAttempt() {
     consumed_ = true;
     return true;
 }
+
+StatusState Overload::getState() const { return {getType(), 0, 0, consumed_}; }

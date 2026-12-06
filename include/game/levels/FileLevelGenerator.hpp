@@ -3,14 +3,22 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <nlohmann/json.hpp>
 
 #include "game/world/World.hpp"
+#include "game/levels/LevelGeneratorState.hpp"
 
-const std::string levelsFilePath = "config/levels.txt";
-const std::string levelsFileTag = "LEVELS";
-const std::string levelFileTag = "LEVEL";
-const std::string statusesFileTag = "STATUSES";
-const std::string levelEndFileTag = "END";
+const std::string levelsFilePath = "config/levels.json";
+const std::string fileLevelsField = "levels";
+const std::string fileHeightField = "height";
+const std::string fileWidthField = "width";
+const std::string fileMapField = "map";
+const std::string fileStatusesField = "statuses";
+const std::string fileXField = "x";
+const std::string fileYField = "y";
+const std::string fileTypeField = "type";
+const std::string fileTurnsField = "turns";
+const std::string fileValueField = "value";
 const std::string slowdownFileName = "Slowdown";
 const std::string overloadFileName = "Overload";
 const std::string burningFileName = "Burning";
@@ -18,7 +26,7 @@ const std::string shieldFileName = "Shield";
 const std::string itemPickupFileName = "ItemPickup";
 const std::string fileOpenErrorText = "Cannot open level file: ";
 const std::string fileFormatErrorText = "Invalid level file format";
-const std::string fileSizeErrorText = "Invalid level dimensions";
+const std::string fileIntegerErrorText = "Invalid integer field: ";
 const std::string fileRowErrorText = "Invalid map row width";
 const std::string fileSymbolErrorText = "Unknown map symbol";
 const std::string filePlayerErrorText = "Level must have exactly one player start";
@@ -43,11 +51,12 @@ class FileLevelGenerator {
    private:
     std::string path_;
 
-    void expectTag(std::ifstream& file, const std::string& tag) const;
-    int readCount(std::ifstream& file, int maximum) const;
-    Point readLevel(std::ifstream& file, World& world, int level) const;
-    void readSize(std::ifstream& file, World& world) const;
-    std::vector<std::string> readMap(std::ifstream& file, World& world) const;
+    int readInteger(const nlohmann::json& data, const std::string& field,
+                    int minimum, int maximum) const;
+    Point readLevels(const nlohmann::json& data, World& world, int level) const;
+    Point readLevel(const nlohmann::json& data, World& world, int level) const;
+    void readSize(const nlohmann::json& data, World& world) const;
+    std::vector<std::string> readMap(const nlohmann::json& data, World& world) const;
     void setTerrain(Cell& cell, char symbol) const;
     Point findPlayer(const std::vector<std::string>& map) const;
     void createEntities(World& world, const std::vector<std::string>& map,
@@ -55,8 +64,8 @@ class FileLevelGenerator {
     void createRobot(World& world, const Point& point, char symbol, int level) const;
     void createFactory(World& world, const Point& point, int level) const;
     RobotConfig getRobotConfig(int level) const;
-    void readStatuses(std::ifstream& file, World& world) const;
-    void readStatus(std::ifstream& file, World& world) const;
+    void readStatuses(const nlohmann::json& data, World& world) const;
+    void readStatus(const nlohmann::json& data, World& world) const;
     StatusType getStatusType(const std::string& name) const;
     bool isValidStatus(const StatusConfig& status) const;
     bool isItemValue(int value) const;
@@ -65,4 +74,5 @@ class FileLevelGenerator {
    public:
     explicit FileLevelGenerator(const std::string& path = levelsFilePath);
     Point generate(World& world, int level);
+    LevelGeneratorState getState() const;
 };

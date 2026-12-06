@@ -6,13 +6,14 @@
 #include <string>
 
 #include "game/menu/AbilityMenu.hpp"
+#include "game/save/SaveWriter.hpp"
 #include "game/view/WorldViewBuilder.hpp"
 #include "game/world/World.hpp"
 #include "terminal/Input.hpp"
 #include "terminal/Renderer.hpp"
 #include "terminal/Terminal.hpp"
 
-const std::string controlsConfigPath = "config/controls.txt";
+const std::string controlsConfigPath = "config/controls.json";
 const std::string controlsLoadErrorText =
     "Не удалось загрузить " + controlsConfigPath +
     ": файл отсутствует или содержит ошибки.\n"
@@ -21,10 +22,8 @@ const std::string controlsLoadErrorText =
 const std::string playerDefeatedText = "\nИгрок погиб.\n";
 const std::string gameCompletedText = "\nВсе уровни пройдены!\n";
 const std::string invalidLevelCountText = "Level count cannot be negative";
-const std::string presetModeName = "preset";
-const std::string randomModeName = "random";
-const std::string endlessModeName = "endless";
-const std::string fileModeName = "file";
+const std::string saveSuccessText = "Сохранено";
+const std::string saveFailureText = "Ошибка сохранения";
 const std::string gameUsageText = "Usage: ./build/game [preset|random|endless|file]";
 constexpr int initialWorldHeight = 30;
 constexpr int initialWorldWidth = 30;
@@ -48,6 +47,8 @@ class Game {
     BacklightMode backlitingMode_ = BacklightMode::Default;
 
     void loadControls();
+    SaveInfo getSaveInfo() const;
+    void saveGame();
     void createLevel();
     bool playLevel();
     bool movePlayer(Command command);

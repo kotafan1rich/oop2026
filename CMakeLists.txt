@@ -5,8 +5,11 @@ project(oop2026)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(nlohmann_json CONFIG REQUIRED)
+
 add_executable(game
     src/main.cpp
+    src/game/save/SaveWriter.cpp
 
     src/game/levels/PresetLevelGenerator.cpp
     src/game/levels/FileLevelGenerator.cpp
@@ -42,3 +45,4 @@ add_executable(game
 )
 
 target_include_directories(game PRIVATE include include/game/statuses)
+target_link_libraries(game PRIVATE nlohmann_json::nlohmann_json)

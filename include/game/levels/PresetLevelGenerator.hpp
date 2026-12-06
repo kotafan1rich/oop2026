@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "game/levels/CellStatusGenerator.hpp"
+#include "game/levels/LevelGeneratorState.hpp"
 #include "game/world/World.hpp"
 
 constexpr int presetLayoutMinimumSize = 12;
@@ -35,4 +36,5 @@ class PresetLevelGenerator {
 
    public:
     Point generate(World& world, int level);
+    LevelGeneratorState getState() const;
 };

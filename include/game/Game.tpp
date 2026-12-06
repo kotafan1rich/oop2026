@@ -59,6 +59,32 @@ void Game<LevelGenerator, LevelCount>::loadControls() {
 }
 
 template <class LevelGenerator, int LevelCount>
+SaveInfo Game<LevelGenerator, LevelCount>::getSaveInfo() const {
+    SaveInfo info;
+    info.levelNumber = currentLevel_;
+    info.levelCount = LevelCount;
+    info.height = height_;
+    info.width = width_;
+    info.backlightMode = static_cast<int>(backlitingMode_);
+    info.generator = levelGenerator_.getState();
+    if (LevelCount == 0 && info.generator.mode == randomModeName) {
+        info.generator.mode = endlessModeName;
+    }
+    return info;
+}
+
+template <class LevelGenerator, int LevelCount>
+void Game<LevelGenerator, LevelCount>::saveGame() {
+    try {
+        SaveWriter writer;
+        writer.save(saveFilePath, *world_, getSaveInfo());
+        renderer_.setMessage(saveSuccessText);
+    } catch (const std::exception&) {
+        renderer_.setMessage(saveFailureText);
+    }
+}
+
+template <class LevelGenerator, int LevelCount>
 std::string Game<LevelGenerator, LevelCount>::renderWorld() {
     world_->markSeen();
     WorldView view = buildView();
@@ -96,6 +122,7 @@ bool Game<LevelGenerator, LevelCount>::playLevel() {
     while (result == LevelResult::InProgress) {
         terminal_.draw(renderWorld());
         Command command = input_.getCommand();
+        renderer_.setMessage({});
         if (command == Command::Quit) return false;
 
         bool turnEnded = processCommand(command);
@@ -110,6 +137,10 @@ bool Game<LevelGenerator, LevelCount>::playLevel() {
 
 template <class LevelGenerator, int LevelCount>
 bool Game<LevelGenerator, LevelCount>::processCommand(const Command& command) {
+    if (command == Command::Save) {
+        saveGame();
+        return false;
+    }
     bool processed = movePlayer(command);
     switch (command) {
         case Command::Wait:
@@ -194,10 +225,14 @@ std::optional<Point> Game<LevelGenerator, LevelCount>::choosePointInRadius(int r
 
     while (true) {
         Command command = input_.getCommand();
+        renderer_.setMessage({});
         if (command == Command::Enter) return point;
         if (command == Command::Quit) return std::nullopt;
 
-        if (command == Command::NextBacklightingMode) {
+        if (command == Command::Save) {
+            saveGame();
+            drawTargetSelection(view, center, point, radius);
+        } else if (command == Command::NextBacklightingMode) {
             nextBacklightingMode();
             drawTargetSelection(view, center, point, radius);
         } else if (moveTarget(point, center, radius, command)) {

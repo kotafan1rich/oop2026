@@ -21,6 +21,7 @@ class Splash final : public Ability {
     int energyCost() const override;
     int range() const override;
     AbilityType getType() const override;
+    AbilityState getState() const override;
     std::unique_ptr<Status> createAppliedStatus();
     void upgrade() override;
 };

@@ -17,5 +17,6 @@ class Teleport final : public Ability {
     int range() const;
     int energyCost() const;
     AbilityType getType() const;
+    AbilityState getState() const override;
     void upgrade();
 };

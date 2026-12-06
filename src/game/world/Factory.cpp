@@ -40,6 +40,10 @@ int Factory::getHeight() const { return height_; }
 
 int Factory::getWidth() const { return width_; }
 
+int Factory::getStepCounter() const { return stepCounter_; }
+
+const RobotConfig& Factory::getRobotConfig() const { return robotConfig_; }
+
 AbilityType Factory::getRandomAbility(std::mt19937& generator) {
     std::uniform_int_distribution<int> choice(0, 1);
     AbilityType abilityType =

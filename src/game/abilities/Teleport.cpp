@@ -42,3 +42,7 @@ AbilityType Teleport::getType() const { return AbilityType::Teleport; }
 void Teleport::upgrade() {
     cost_ = std::max(teleportMinimumCost, cost_ - teleportCostReduction);
 }
+
+AbilityState Teleport::getState() const {
+    return {getType(), cost_, range_, 0, std::nullopt};
+}

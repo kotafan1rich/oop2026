@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
 
 #include "game/abilities/Heal.hpp"
@@ -9,6 +10,12 @@
 
 RandomLevelGenerator::RandomLevelGenerator()
     : generator_(std::random_device{}()) {}
+
+LevelGeneratorState RandomLevelGenerator::getState() const {
+    std::ostringstream state;
+    state << generator_;
+    return {randomModeName, {}, state.str(), statusGenerator_.getRandomState()};
+}
 
 Point RandomLevelGenerator::generate(World& world, int level) {
     createTerrain(world);

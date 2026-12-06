@@ -26,6 +26,7 @@ class RangedAttack final : public Ability {
     int energyCost() const override;
     int range() const override;
     AbilityType getType() const override;
+    AbilityState getState() const override;
     void addAppliedStatus(StatusConfig statusConfig);
     std::unique_ptr<Status> createAppliedStatus();
     void upgrade() override;

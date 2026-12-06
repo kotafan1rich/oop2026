@@ -59,6 +59,7 @@ class Renderer {
     RenderIcons icons_;
     std::vector<RenderCell> cells_;
     std::string controlsHint_;
+    std::string message_;
 
     bool isInsideCircle(int x, int y, int centerX, int centerY, int radius) const;
     std::string getLevelProgress(const WorldView& view) const;
@@ -68,6 +69,7 @@ class Renderer {
     ~Renderer();
 
     void setControlsHint(const std::string& hint);
+    void setMessage(const std::string& message);
 
     const RenderIcons& getIcons() const;
 
