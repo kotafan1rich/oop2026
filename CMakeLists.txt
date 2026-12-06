@@ -9,6 +9,7 @@ add_executable(game
     src/main.cpp
 
     src/game/levels/PresetLevelGenerator.cpp
+    src/game/levels/FileLevelGenerator.cpp
     src/game/levels/RandomLevelGenerator.cpp
     src/game/levels/CellStatusGenerator.cpp
     src/game/view/WorldViewBuilder.cpp

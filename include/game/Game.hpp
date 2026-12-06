@@ -24,10 +24,12 @@ const std::string invalidLevelCountText = "Level count cannot be negative";
 const std::string presetModeName = "preset";
 const std::string randomModeName = "random";
 const std::string endlessModeName = "endless";
-const std::string gameUsageText = "Usage: ./build/game [preset|random|endless]";
+const std::string fileModeName = "file";
+const std::string gameUsageText = "Usage: ./build/game [preset|random|endless|file]";
 constexpr int initialWorldHeight = 30;
 constexpr int initialWorldWidth = 30;
 constexpr int randomLevelCount = 3;
+constexpr int fileLevelCount = 2;
 
 template <class LevelGenerator, int LevelCount>
 class Game {

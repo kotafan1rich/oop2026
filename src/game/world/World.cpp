@@ -16,6 +16,13 @@
 
 World::World(int height, int width) : pathFinder_(*this) {
     generator_ = std::mt19937(std::random_device{}());
+    resize(height, width);
+}
+
+void World::resize(int height, int width) {
+    if (player_ || !robots_.empty() || !factories_.empty() || !events_.empty()) {
+        throw std::logic_error(occupiedWorldResizeText);
+    }
     height_ = std::clamp(height, minHeight, maxHeight);
     width_ = std::clamp(width, minWidth, maxWidth);
     field_ = std::vector<std::vector<Cell>>(

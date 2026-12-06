@@ -3,6 +3,7 @@
 #include <functional>
 #include <optional>
 #include <queue>
+#include <string>
 #include <vector>
 
 #include "game/levels/LevelResult.hpp"
@@ -16,6 +17,7 @@ constexpr int maxHeight = 100;
 constexpr int maxWidth = 100;
 constexpr int minHeight = 5;
 constexpr int minWidth = 5;
+const std::string occupiedWorldResizeText = "Cannot resize a world with game objects";
 
 enum class MoveResult {
     Blocked,
@@ -61,6 +63,7 @@ class World {
    public:
     World(int height, int width);
     ~World();
+    void resize(int height, int width);
 
     int getWidth() const;
     int getHeight() const;

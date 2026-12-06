@@ -4,6 +4,7 @@
 #include <string>
 
 #include "game/Game.hpp"
+#include "game/levels/FileLevelGenerator.hpp"
 #include "game/levels/PresetLevelGenerator.hpp"
 #include "game/levels/RandomLevelGenerator.hpp"
 
@@ -17,6 +18,10 @@ void runMode(const std::string& mode) {
         game.Run();
     } else if (mode == endlessModeName) {
         Game<RandomLevelGenerator, 0> game(initialWorldHeight, initialWorldWidth);
+        game.Run();
+    } else if (mode == fileModeName) {
+        Game<FileLevelGenerator, fileLevelCount> game(initialWorldHeight,
+                                                     initialWorldWidth);
         game.Run();
     } else {
         throw std::invalid_argument(gameUsageText);
