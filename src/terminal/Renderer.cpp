@@ -8,167 +8,124 @@ Renderer::~Renderer() {}
 
 const RenderIcons& Renderer::getIcons() const { return icons_; }
 
-std::string Renderer::renderWorld(const World& world, BacklightMode mode) {
-    const int width = world.getWidth();
-    const int height = world.getHeight();
-
-    const int rowLength = width;
-
+std::string Renderer::renderWorld(const WorldView& view, BacklightMode mode) {
     std::string buffer = "\n";
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
-            buffer += cells_[y * rowLength + x].withColor();
+    for (int y = 0; y < view.height; y++) {
+        for (int x = 0; x < view.width; x++) {
+            buffer += cells_[y * view.width + x].withColor();
         }
         buffer += "\n";
     }
-
-    std::string interafce = getInterface(world, mode);
-    buffer += "\n";
-    buffer += interafce;
-
+    buffer += "\n" + getInterface(view, mode);
     return buffer;
 }
 
-void Renderer::drawWorld(const World& world, BacklightMode mode) {
-    drawField(world, mode);
-    drawFactory(world);
-    drawRobots(world, mode);
-    drawPlayer(world, mode);
+void Renderer::drawWorld(const WorldView& view, BacklightMode mode) {
+    drawField(view, mode);
+    drawFactory(view);
+    drawRobots(view, mode);
+    drawPlayer(view, mode);
 }
 
-void Renderer::highlightCircle(const World& world, Point center, int radius) {
-    const int width = world.getWidth();
-    const int height = world.getHeight();
+bool Renderer::isInsideCircle(int x, int y, int centerX, int centerY,
+                              int radius) const {
+    int dx = x - centerX;
+    int dy = y - centerY;
+    return dx * dx + dy * dy <= radius * radius;
+}
 
-    auto insideRadius = [&](int x, int y) {
-        int dx = x - center.getX();
-        int dy = y - center.getY();
-        return dx * dx + dy * dy <= radius * radius;
-    };
+void Renderer::highlightCircle(const WorldView& view, int centerX, int centerY,
+                               int radius) {
+    for (int y = 0; y < view.height; y++) {
+        for (int x = 0; x < view.width; x++) {
+            bool isEdge = isInsideCircle(x, y, centerX, centerY, radius) &&
+                          (!isInsideCircle(x - 1, y, centerX, centerY, radius) ||
+                           !isInsideCircle(x + 1, y, centerX, centerY, radius) ||
+                           !isInsideCircle(x, y - 1, centerX, centerY, radius) ||
+                           !isInsideCircle(x, y + 1, centerX, centerY, radius));
+            if (isEdge) cells_[y * view.width + x].background = Color::Red;
+        }
+    }
+}
 
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            bool isEdge = insideRadius(x, y) &&
-                          (!insideRadius(x - 1, y) || !insideRadius(x + 1, y) ||
-                           !insideRadius(x, y - 1) || !insideRadius(x, y + 1));
+void Renderer::highlightPoint(const WorldView& view, int x, int y) {
+    if (x >= 0 && x < view.width && y >= 0 && y < view.height) {
+        cells_[y * view.width + x].background = Color::Yellow;
+    }
+}
 
-            if (isEdge) {
-                cells_[y * width + x].background = Color::Red;
+void Renderer::drawField(const WorldView& view, BacklightMode mode) {
+    cells_.resize(view.height * view.width);
+    for (int y = 0; y < view.height; y++) {
+        for (int x = 0; x < view.width; x++) {
+            const CellView& cell = view.cells[y * view.width + x];
+            setCell(x, y, view.width, getTerrainRenderCell(mode, cell));
+        }
+    }
+}
+
+void Renderer::drawFactory(const WorldView& view) {
+    for (int y = 0; y < view.height; y++) {
+        for (int x = 0; x < view.width; x++) {
+            int index = y * view.width + x;
+            const CellView& cell = view.cells[index];
+            if (cell.factory && cell.seen) {
+                cells_[index].symbol = getFactorySymbol();
             }
         }
     }
 }
 
-void Renderer::highlightPoint(const World& world, Point point) {
-    if (world.isInside(point)) {
-        cells_[point.getY() * (world.getWidth()) + point.getX()].background =
-            Color::Yellow;
+void Renderer::drawRobots(const WorldView& view, BacklightMode mode) {
+    for (const RobotView& robot : view.robots) {
+        const CellView& cell = view.cells[robot.y * view.width + robot.x];
+        RenderCell renderCell;
+        renderCell.symbol = getRobotSymbol(robot);
+        renderCell.foreground = getRobotColor(mode, robot);
+        renderCell.background = getTerrainColor(mode, cell);
+        setCell(robot.x, robot.y, view.width, renderCell);
     }
 }
 
-void Renderer::drawField(const World& world, BacklightMode mode) {
-    const int width = world.getWidth();
-    const int height = world.getHeight();
-    cells_.resize(height * width);
-
-    const Player& player = world.getPlayer();
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
-            Point point(x, y);
-            bool inRadius = player.isInRadius(point);
-            const Cell& cell = world.getCell(point);
-            RenderCell renderCell = getTerrainRenderCell(mode, cell, inRadius);
-            setCell(point, width, renderCell);
-        }
-    }
-}
-
-void Renderer::drawFactory(const World& world) {
-    const int rowLength = world.getWidth();
-    for (const auto& factory : world.getFactories()) {
-        if (factory == nullptr) {
-            continue;
-        }
-
-        const Point& factoryPoint = factory->getPosition();
-        for (int dy = 0; dy < factory->getHeight(); ++dy) {
-            for (int dx = 0; dx < factory->getWidth(); ++dx) {
-                Point point(factoryPoint.getX() + dx, factoryPoint.getY() + dy);
-                const Cell& cell = world.getCell(point);
-
-                if (cell.isSeen()) {
-                    RenderCell renderCell =
-                        cells_[point.getY() * rowLength + point.getX()];
-                    renderCell.symbol = getFactorySymbol();
-                    setCell(point, rowLength, renderCell);
-                }
-            }
-        }
-    }
-}
-
-void Renderer::drawRobots(const World& world, BacklightMode mode) {
-    const int rowLength = world.getWidth();
-    const Player& player = world.getPlayer();
-    for (const auto& robot : world.getRobots()) {
-        if (robot == nullptr) {
-            continue;
-        }
-        if (player.isInRadius(robot->getPosition())) {
-            const Cell& cell = world.getCell(robot->getPosition());
-            RenderCell renderCell;
-            renderCell.symbol = getRobotSymbol(*robot);
-            renderCell.foreground = getRobotColor(mode, player, *robot);
-            renderCell.background = getTerrainColor(mode, cell, true);
-            setCell(robot->getPosition(), rowLength, renderCell);
-        }
-    }
-}
-
-void Renderer::drawPlayer(const World& world, BacklightMode mode) {
-    RenderIcons icons = getIcons();
-    const Player& player = world.getPlayer();
-    const Cell& cell = world.getCell(player.getPosition());
-
+void Renderer::drawPlayer(const WorldView& view, BacklightMode mode) {
+    const PlayerView& player = view.player;
+    const CellView& cell = view.cells[player.y * view.width + player.x];
     RenderCell renderCell;
-    renderCell.symbol = icons.player;
+    renderCell.symbol = icons_.player;
     renderCell.foreground = Color::Green;
-    renderCell.background = getTerrainColor(mode, cell, true);
-
-    if (player.isDead()) {
-        renderCell.symbol = icons.deadRobot;
-    }
-    setCell(player.getPosition(), world.getWidth(), renderCell);
+    renderCell.background = getTerrainColor(mode, cell);
+    if (player.dead) renderCell.symbol = icons_.deadRobot;
+    setCell(player.x, player.y, view.width, renderCell);
 }
 
-RenderCell Renderer::getTerrainRenderCell(BacklightMode mode, const Cell& cell,
-                                          bool inRadius) {
+RenderCell Renderer::getTerrainRenderCell(BacklightMode mode,
+                                          const CellView& cell) {
     RenderCell renderCell;
-    renderCell.symbol = getTerrainSymbol(cell, inRadius);
-    renderCell.background = getTerrainColor(mode, cell, inRadius);
+    renderCell.symbol = getTerrainSymbol(cell);
+    renderCell.background = getTerrainColor(mode, cell);
     return renderCell;
 }
 
-std::string Renderer::getInterface(const World& world, BacklightMode mode) {
-    const Player& player = world.getPlayer();
+std::string Renderer::getInterface(const WorldView& view, BacklightMode mode) {
+    const PlayerView& player = view.player;
 
     std::string buffer = getStatusStat(player) + "\n";
 
     buffer += "\n" + getBacklightModes(mode) + "\n";
 
-    buffer += "\nHealth: " + std::to_string(player.getHealth()) + "/" +
-              std::to_string(player.getMaxHealth());
+    buffer += "\nHealth: " + std::to_string(player.health) + "/" +
+              std::to_string(player.maxHealth);
 
-    buffer += "  Energy: " + std::to_string(player.getEnergy()) + "/" +
-              std::to_string(player.getMaxEnergy()) + "\n";
+    buffer += "  Energy: " + std::to_string(player.energy) + "/" +
+              std::to_string(player.maxEnergy) + "\n";
 
-    buffer += "LEVEL " + std::to_string(player.getLevel()) + " - " +
-              std::to_string(player.getExperience()) + "/" +
-              std::to_string(player.expToNextLevel()) + '\n';
+    buffer += "LEVEL " + std::to_string(player.level) + " - " +
+              std::to_string(player.experience) + "/" +
+              std::to_string(player.experienceToNextLevel) + '\n';
 
-    buffer += "Items: Health " + std::to_string(player.getItemCount(ItemType::Health)) +
-              "  Energy " + std::to_string(player.getItemCount(ItemType::Energy)) +
-              "  Attack " + std::to_string(player.getItemCount(ItemType::Attack)) + "\n";
+    buffer += "Items: Health " + std::to_string(player.healthItems) +
+              "  Energy " + std::to_string(player.energyItems) +
+              "  Attack " + std::to_string(player.attackItems) + "\n";
     buffer += controlsHint_;
 
     return buffer;
@@ -178,13 +135,10 @@ void Renderer::setControlsHint(const std::string& hint) {
     controlsHint_ = hint;
 }
 
-std::string Renderer::getStatusStat(const Player& player) {
+std::string Renderer::getStatusStat(const PlayerView& player) {
     std::string buffer = "";
-    for (auto& status : player.getAllStatuses()) {
-        if (status->isExpire()) {
-            continue;
-        }
-        buffer += " " + getStatusText(status->getType());
+    for (ViewStatus status : player.statuses) {
+        buffer += " " + getStatusText(status);
     }
 
     return buffer;
@@ -201,79 +155,53 @@ std::string Renderer::getBacklightModes(BacklightMode mode) {
     return buffer;
 }
 
-void Renderer::setCell(const Point& point, const int rowLength,
-                       RenderCell cell) {
-    int index = point.getY() * rowLength + point.getX();
-    if (index >= 0 && index < cells_.size()) {
+void Renderer::setCell(int x, int y, int rowLength, RenderCell cell) {
+    int index = y * rowLength + x;
+    if (x >= 0 && x < rowLength && y >= 0 &&
+        index < static_cast<int>(cells_.size())) {
         cells_[index] = cell;
     }
 }
 
-char Renderer::getTerrainSymbol(const Cell& cell, bool inRadius) const {
-    RenderIcons icons = getIcons();
-
-    if (!cell.isSeen()) {
-        return icons.floor;
+char Renderer::getTerrainSymbol(const CellView& cell) const {
+    if (!cell.seen) return icons_.floor;
+    switch (cell.terrain) {
+        case ViewTerrain::Floor:
+            if (cell.visible) return icons_.floor;
+            return icons_.unknown;
+        case ViewTerrain::Wall:
+            return icons_.wall;
+        case ViewTerrain::Swamp:
+            return icons_.swamp;
     }
-
-    TerrainType terrainType = cell.getTerrainType();
-    if (terrainType == TerrainType::Floor) {
-        if (inRadius) {
-            return icons.floor;
-        } else {
-            return icons.unknown;
-        }
-    }
-
-    switch (terrainType) {
-        case TerrainType::Wall:
-            return icons.wall;
-        case TerrainType::Swamp:
-            return icons.swamp;
-        default:
-            return icons.unknown;
-    }
+    return icons_.unknown;
 }
 
-Color Renderer::getTerrainColor(BacklightMode mode, const Cell& cell,
-                                bool inRadius) const {
+Color Renderer::getTerrainColor(BacklightMode mode, const CellView& cell) const {
     switch (mode) {
         case BacklightMode::WalkableCells:
-            if (!cell.isWalkable() && cell.isSeen()) {
-                return Color::Yellow;
-            }
+            if (!cell.walkable && cell.seen) return Color::Yellow;
             break;
         case BacklightMode::StatusCells:
-            if (cell.hasStatus() && inRadius) {
-                return Color::Blue;
-            }
-    };
+            if (cell.hasStatus && cell.visible) return Color::Blue;
+            break;
+        default:
+            break;
+    }
     return Color::Default;
 }
 
-char Renderer::getRobotSymbol(const Robot& robot) const {
-    RenderIcons icons = getIcons();
-
-    if (robot.isDead()) {
-        return icons.deadRobot;
-    }
-    if (robot.getTeam() == Team::Friend) {
-        return icons.friendly;
-    }
-
-    return icons.enemy;
+char Renderer::getRobotSymbol(const RobotView& robot) const {
+    if (robot.dead) return icons_.deadRobot;
+    if (robot.friendly) return icons_.friendly;
+    return icons_.enemy;
 }
 
-Color Renderer::getRobotColor(BacklightMode mode, const Player& player,
-                              const Robot& robot) const {
-    switch (mode) {
-        case BacklightMode::Enemies:
-            if (player.getTeam() != robot.getTeam()) {
-                return Color::Red;
-            } else {
-                return Color::Green;
-            }
-    };
+Color Renderer::getRobotColor(BacklightMode mode, const RobotView& robot) const {
+    if (mode == BacklightMode::Enemies) {
+        if (robot.sameTeam) return Color::Green;
+        return Color::Red;
+    }
     return Color::Default;
 }
 
@@ -282,20 +210,18 @@ char Renderer::getFactorySymbol() const {
     return icons.factory;
 }
 
-std::string Renderer::getStatusText(StatusType statusType) {
+std::string Renderer::getStatusText(ViewStatus statusType) {
     switch (statusType) {
-        case StatusType::Slowdown:
+        case ViewStatus::Slowdown:
             return std::string(RenderStatuses::slowdown);
-        case StatusType::Overload:
+        case ViewStatus::Overload:
             return std::string(RenderStatuses::overload);
-        case StatusType::Burning:
+        case ViewStatus::Burning:
             return std::string(RenderStatuses::burning);
-        case StatusType::Shield:
+        case ViewStatus::Shield:
             return std::string(RenderStatuses::shield);
-        case StatusType::AttackBoost:
+        case ViewStatus::AttackBoost:
             return std::string(RenderStatuses::attackBoost);
-        case StatusType::ItemPickup:
-            return {};
     }
     return {};
 }

@@ -4,6 +4,7 @@
 #include <string>
 
 #include "game/menu/AbilityMenu.hpp"
+#include "game/view/WorldViewBuilder.hpp"
 #include "game/world/World.hpp"
 #include "terminal/Input.hpp"
 #include "terminal/Renderer.hpp"
@@ -22,9 +23,15 @@ class Game {
     Renderer renderer_;
     Input input_;
     World world_;
+    WorldViewBuilder viewBuilder_;
 
     AbilityMenu abilityMenu_;
     BacklightMode backlitingMode_ = BacklightMode::Default;
+
+    void drawTargetSelection(const WorldView& view, const Point& center,
+                             const Point& point, int radius);
+    bool moveTarget(Point& point, const Point& center, int radius,
+                    Command command);
 
    public:
     Game(int height, int width);

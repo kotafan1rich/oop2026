@@ -49,6 +49,10 @@ class Input {
     void setDefaultBindings();
     char parseKey(const std::string& name) const;
     std::string keyName(char key) const;
+    bool readBinding(const std::string& line,
+                     std::vector<KeyBinding>& loadedBindings) const;
+    bool addBinding(const std::string& commandName, char key,
+                    std::vector<KeyBinding>& loadedBindings) const;
 
    public:
     explicit Input(Terminal& terminal);

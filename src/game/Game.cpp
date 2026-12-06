@@ -70,8 +70,9 @@ void Game::Run() {
 
     while (true) {
         world_.markSeen();
-        renderer_.drawWorld(world_, backlitingMode_);
-        terminal_.draw(renderer_.renderWorld(world_, backlitingMode_));
+        WorldView view = viewBuilder_.build(world_);
+        renderer_.drawWorld(view, backlitingMode_);
+        terminal_.draw(renderer_.renderWorld(view, backlitingMode_));
 
         Command command = input_.getCommand();
         if (command == Command::Quit) break;
@@ -80,8 +81,9 @@ void Game::Run() {
             world_.moveBots();
 
             if (world_.endTurn()) {
-                renderer_.drawWorld(world_, backlitingMode_);
-                terminal_.draw(renderer_.renderWorld(world_, backlitingMode_));
+                view = viewBuilder_.build(world_);
+                renderer_.drawWorld(view, backlitingMode_);
+                terminal_.draw(renderer_.renderWorld(view, backlitingMode_));
                 break;
             }
         }
@@ -164,55 +166,55 @@ bool Game::useAbility() {
 std::optional<Point> Game::choosePointInRadius(int radius) {
     Point point = world_.getPlayer().getPosition();
     Point center = point;
-    renderer_.drawWorld(world_, backlitingMode_);
-    renderer_.highlightCircle(world_, center, radius + 1);
-    renderer_.highlightPoint(world_, point);
-    terminal_.draw(renderer_.renderWorld(world_, backlitingMode_));
+    WorldView view = viewBuilder_.build(world_);
+    drawTargetSelection(view, center, point, radius);
 
-    Command command = input_.getCommand();
-    while (command != Command::Enter) {
-        int newX = point.getX();
-        int newY = point.getY();
+    while (true) {
+        Command command = input_.getCommand();
+        if (command == Command::Enter) return point;
+        if (command == Command::Quit) return std::nullopt;
 
-        switch (command) {
-            case Command::Down:
-                newY++;
-                break;
-            case Command::Left:
-                newX--;
-                break;
-            case Command::Up:
-                newY--;
-                break;
-            case Command::Right:
-                newX++;
-                break;
-            case Command::Quit:
-                return std::nullopt;
-            case Command::NextBacklightingMode:
-                nextBacklightingMode();
-                renderer_.drawWorld(world_, backlitingMode_);
-                renderer_.highlightCircle(world_, center, radius + 1);
-                renderer_.highlightPoint(world_, point);
-                terminal_.draw(renderer_.renderWorld(world_, backlitingMode_));
-                command = input_.getCommand();
-                continue;
-            default:
-                command = input_.getCommand();
-                continue;
+        if (command == Command::NextBacklightingMode) {
+            nextBacklightingMode();
+            drawTargetSelection(view, center, point, radius);
+        } else if (moveTarget(point, center, radius, command)) {
+            drawTargetSelection(view, center, point, radius);
         }
-
-        Point newPoint(newX, newY);
-        if (world_.isInside(newPoint) && center.dist(newPoint) <= radius) {
-            point = newPoint;
-            renderer_.drawWorld(world_, backlitingMode_);
-            renderer_.highlightCircle(world_, center, radius + 1);
-            renderer_.highlightPoint(world_, point);
-            terminal_.draw(renderer_.renderWorld(world_, backlitingMode_));
-        }
-        command = input_.getCommand();
     }
-    return point;
+}
+
+void Game::drawTargetSelection(const WorldView& view, const Point& center,
+                                const Point& point, int radius) {
+    renderer_.drawWorld(view, backlitingMode_);
+    renderer_.highlightCircle(view, center.getX(), center.getY(), radius + 1);
+    renderer_.highlightPoint(view, point.getX(), point.getY());
+    terminal_.draw(renderer_.renderWorld(view, backlitingMode_));
+}
+
+bool Game::moveTarget(Point& point, const Point& center, int radius,
+                       Command command) {
+    int x = point.getX();
+    int y = point.getY();
+    switch (command) {
+        case Command::Down:
+            y++;
+            break;
+        case Command::Left:
+            x--;
+            break;
+        case Command::Up:
+            y--;
+            break;
+        case Command::Right:
+            x++;
+            break;
+        default:
+            return false;
+    }
+    Point next(x, y);
+    if (!world_.isInside(next) || center.dist(next) > radius) return false;
+    point = next;
+    return true;
 }
 
 void Game::nextBacklightingMode() {

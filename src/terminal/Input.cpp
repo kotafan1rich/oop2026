@@ -51,39 +51,46 @@ bool Input::loadBindings(const std::string& path) {
     std::vector<KeyBinding> loadedBindings;
     std::string line;
     while (std::getline(file, line)) {
-        std::istringstream row(line);
-        std::string commandName;
-        if (!(row >> commandName)) continue;
-        if (commandName[0] == '#') continue;
-
-        std::string keyText;
-        std::string extra;
-        if (!(row >> keyText)) return false;
-        if (row >> extra) return false;
-
-        char key = parseKey(keyText);
-        if (key == '\0') return false;
-
-        bool found = false;
-        for (const KeyBinding& binding : bindings_) {
-            if (binding.name != commandName) continue;
-
-            for (const KeyBinding& loaded : loadedBindings) {
-                if (loaded.command == binding.command || loaded.key == key) {
-                    return false;
-                }
-            }
-            loadedBindings.push_back({binding.name, binding.command, key});
-            found = true;
-            break;
-        }
-        if (!found) return false;
+        if (!readBinding(line, loadedBindings)) return false;
     }
 
     if (file.bad() || loadedBindings.size() != bindings_.size()) return false;
 
     bindings_ = loadedBindings;
     return true;
+}
+
+bool Input::readBinding(const std::string& line,
+                         std::vector<KeyBinding>& loadedBindings) const {
+    std::istringstream row(line);
+    std::string commandName;
+    if (!(row >> commandName)) return true;
+    if (commandName[0] == '#') return true;
+
+    std::string keyText;
+    std::string extra;
+    if (!(row >> keyText)) return false;
+    if (row >> extra) return false;
+
+    char key = parseKey(keyText);
+    if (key == '\0') return false;
+    return addBinding(commandName, key, loadedBindings);
+}
+
+bool Input::addBinding(const std::string& commandName, char key,
+                        std::vector<KeyBinding>& loadedBindings) const {
+    for (const KeyBinding& binding : bindings_) {
+        if (binding.name != commandName) continue;
+
+        for (const KeyBinding& loaded : loadedBindings) {
+            if (loaded.command == binding.command || loaded.key == key) {
+                return false;
+            }
+        }
+        loadedBindings.push_back({binding.name, binding.command, key});
+        return true;
+    }
+    return false;
 }
 
 std::string Input::getControlsHint() const {

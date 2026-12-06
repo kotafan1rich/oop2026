@@ -2,8 +2,9 @@
 
 #include <string>
 #include <string_view>
+#include <vector>
 
-#include "game/world/World.hpp"
+#include "view/WorldView.hpp"
 
 struct RenderIcons {
     char floor = ' ';
@@ -56,6 +57,8 @@ class Renderer {
     std::vector<RenderCell> cells_;
     std::string controlsHint_;
 
+    bool isInsideCircle(int x, int y, int centerX, int centerY, int radius) const;
+
    public:
     Renderer();
     ~Renderer();
@@ -64,36 +67,34 @@ class Renderer {
 
     const RenderIcons& getIcons() const;
 
-    std::string renderWorld(const World& world, BacklightMode mode);
+    std::string renderWorld(const WorldView& view, BacklightMode mode);
 
-    void highlightCircle(const World& world, Point center, int radius);
-    void highlightPoint(const World& world, Point point);
+    void highlightCircle(const WorldView& view, int centerX, int centerY,
+                         int radius);
+    void highlightPoint(const WorldView& view, int x, int y);
 
-    void drawWorld(const World& world, BacklightMode mode);
-    void drawField(const World& world, BacklightMode mode);
-    void drawFactory(const World& world);
-    void drawRobots(const World& world, BacklightMode mode);
-    void drawPlayer(const World& world, BacklightMode mode);
+    void drawWorld(const WorldView& view, BacklightMode mode);
+    void drawField(const WorldView& view, BacklightMode mode);
+    void drawFactory(const WorldView& view);
+    void drawRobots(const WorldView& view, BacklightMode mode);
+    void drawPlayer(const WorldView& view, BacklightMode mode);
 
-    RenderCell getTerrainRenderCell(BacklightMode mode, const Cell& cell,
-                                    bool inRadius);
+    RenderCell getTerrainRenderCell(BacklightMode mode, const CellView& cell);
 
-    std::string getInterface(const World& world, BacklightMode mode);
-    std::string getStatusStat(const Player& player);
+    std::string getInterface(const WorldView& view, BacklightMode mode);
+    std::string getStatusStat(const PlayerView& player);
     std::string getBacklightModes(BacklightMode mode);
 
-    void setCell(const Point& point, const int rowLength, RenderCell cell);
+    void setCell(int x, int y, int rowLength, RenderCell cell);
 
-    char getTerrainSymbol(const Cell& cell, bool inRadius) const;
-    char getRobotSymbol(const Robot& robot) const;
+    char getTerrainSymbol(const CellView& cell) const;
+    char getRobotSymbol(const RobotView& robot) const;
     char getFactorySymbol() const;
 
-    Color getTerrainColor(BacklightMode mode, const Cell& cell,
-                          bool inRadius) const;
-    Color getRobotColor(BacklightMode mode, const Player& player,
-                        const Robot& robot) const;
+    Color getTerrainColor(BacklightMode mode, const CellView& cell) const;
+    Color getRobotColor(BacklightMode mode, const RobotView& robot) const;
 
-    std::string getStatusText(StatusType statusType);
+    std::string getStatusText(ViewStatus statusType);
     std::string getModeText(BacklightMode currentMode,
                             BacklightMode mode) const;
 };

@@ -9,6 +9,7 @@ add_executable(game
     src/main.cpp
 
     src/game/Game.cpp
+    src/game/view/WorldViewBuilder.cpp
     src/game/items/Item.cpp
     src/game/items/HealthItem.cpp
     src/game/items/EnergyItem.cpp
