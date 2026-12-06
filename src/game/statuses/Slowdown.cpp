@@ -22,3 +22,6 @@ void Slowdown::onTurnEnd(Robot&) {
 }
 
 StatusState Slowdown::getState() const { return {getType(), remainingTurns_}; }
+
+Slowdown::Slowdown(const StatusState& state)
+    : remainingTurns_(state.turns) {}

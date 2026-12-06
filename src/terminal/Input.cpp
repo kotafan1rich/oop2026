@@ -35,6 +35,7 @@ void Input::setDefaultBindings() {
         {"UseEnergyItem", Command::UseEnergyItem, '2'},
         {"UseAttackItem", Command::UseAttackItem, '3'},
         {"Save", Command::Save, 'k'},
+        {"Load", Command::Load, 'l'},
     };
 }
 
@@ -98,7 +99,8 @@ std::string Input::getControlsHint() const {
             getKeyName(Command::UseEnergyItem) + "/" +
             getKeyName(Command::UseAttackItem);
     hint += quitHintText + getKeyName(Command::Quit);
-    hint += saveHintText + getKeyName(Command::Save) + "\n";
+    hint += saveHintText + getKeyName(Command::Save);
+    hint += loadHintText + getKeyName(Command::Load) + "\n";
     return hint;
 }
 
@@ -132,6 +134,7 @@ Choice Input::getChoice() const {
         case '4':
             return Choice::Four;
         case 'q':
+        case '\0':
             return Choice::Quit;
         default:
             return Choice::None;

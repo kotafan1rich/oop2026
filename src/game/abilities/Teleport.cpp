@@ -46,3 +46,6 @@ void Teleport::upgrade() {
 AbilityState Teleport::getState() const {
     return {getType(), cost_, range_, 0, std::nullopt};
 }
+
+Teleport::Teleport(const AbilityState& state)
+    : cost_(state.cost), range_(state.range) {}

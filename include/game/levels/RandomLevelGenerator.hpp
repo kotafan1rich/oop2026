@@ -31,4 +31,5 @@ class RandomLevelGenerator {
     RandomLevelGenerator();
     Point generate(World& world, int level);
     LevelGeneratorState getState() const;
+    void restoreState(const LevelGeneratorState& state);
 };

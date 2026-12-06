@@ -42,6 +42,10 @@ int Factory::getWidth() const { return width_; }
 
 int Factory::getStepCounter() const { return stepCounter_; }
 
+void Factory::setStepCounter(int counter) {
+    if (counter >= 0 && counter < spawnInterval_) stepCounter_ = counter;
+}
+
 const RobotConfig& Factory::getRobotConfig() const { return robotConfig_; }
 
 AbilityType Factory::getRandomAbility(std::mt19937& generator) {

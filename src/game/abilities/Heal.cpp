@@ -33,3 +33,6 @@ void Heal::upgrade() { healCount_ += healUpgradeAmount; }
 AbilityState Heal::getState() const {
     return {getType(), cost_, range_, healCount_, std::nullopt};
 }
+
+Heal::Heal(const AbilityState& state)
+    : cost_(state.cost), healCount_(state.power), range_(state.range) {}

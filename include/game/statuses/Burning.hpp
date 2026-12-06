@@ -10,6 +10,7 @@ class Burning final : public Status {
     int damage_;
 
    public:
+    explicit Burning(const StatusState& state);
     explicit Burning(int turns, int damage = defaultBurningDamage);
     StatusType getType() const override;
     StatusState getState() const override;

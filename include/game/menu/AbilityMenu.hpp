@@ -1,8 +1,8 @@
 #pragma once
 
 #include <string>
-#include <string_view>
 #include <vector>
+#include <optional>
 
 #include "game/abilities/Ability.hpp"
 #include "terminal/Input.hpp"
@@ -12,24 +12,20 @@ const std::string splashText = "Удар вокруг";
 const std::string rangedAttackText = "Дальний удар";
 const std::string healText = "Лечение";
 const std::string teleportText = "Телепортация";
-
-constexpr std::string_view abilityChoiceText =
-    "Выбери способность:\n"
-    "1. Удар вокруг\n"
-    "2. Дальний удар\n"
-    "3. Лечение\n"
-    "4. Телепортация\n";
+const std::string abilityMenuTitleText = "Выбери способность:\n";
+const std::string abilityMenuBackText = "q. Назад\n";
 
 class AbilityMenu {
    private:
     Terminal& terminal_;
     Input& input_;
+    std::string getAbilityText(AbilityType type) const;
 
    public:
     AbilityMenu(Terminal& terminal, Input& input);
 
     std::string buildMenu(std::vector<AbilityType> available);
 
-    AbilityType choose();
-    AbilityType choose(std::vector<AbilityType> available);
+    std::optional<AbilityType> choose();
+    std::optional<AbilityType> choose(std::vector<AbilityType> available);
 };

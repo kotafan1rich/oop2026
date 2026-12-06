@@ -1,4 +1,5 @@
 #include "game/levels/RandomLevelGenerator.hpp"
+#include "game/RandomState.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -15,6 +16,12 @@ LevelGeneratorState RandomLevelGenerator::getState() const {
     std::ostringstream state;
     state << generator_;
     return {randomModeName, {}, state.str(), statusGenerator_.getRandomState()};
+}
+
+void RandomLevelGenerator::restoreState(const LevelGeneratorState& state) {
+    std::mt19937 generator = readRandomState(state.randomState);
+    statusGenerator_.setRandomState(state.statusRandomState);
+    generator_ = generator;
 }
 
 Point RandomLevelGenerator::generate(World& world, int level) {

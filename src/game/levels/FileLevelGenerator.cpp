@@ -11,6 +11,10 @@ LevelGeneratorState FileLevelGenerator::getState() const {
     return {fileModeName, path_, {}, {}};
 }
 
+void FileLevelGenerator::restoreState(const LevelGeneratorState& state) {
+    path_ = state.filePath;
+}
+
 int FileLevelGenerator::readInteger(const nlohmann::json& data,
                                      const std::string& field,
                                      int minimum, int maximum) const {

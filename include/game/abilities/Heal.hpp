@@ -16,6 +16,8 @@ class Heal final : public Ability {
     int range_ = 0;
 
    public:
+    Heal() = default;
+    explicit Heal(const AbilityState& state);
     bool use(Robot& owner, World& world, std::optional<Point> target) override;
     int energyCost() const override;
     int range() const override;

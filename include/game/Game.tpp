@@ -5,12 +5,13 @@
 #include "game/units/Player.hpp"
 #include "game/world/World.hpp"
 #include "terminal/Renderer.hpp"
+#include <algorithm>
 
 template <class LevelGenerator, int LevelCount>
 Game<LevelGenerator, LevelCount>::Game(int height, int width)
     : input_(terminal_),
-      height_(height),
-      width_(width),
+      height_(std::clamp(height, minHeight, maxHeight)),
+      width_(std::clamp(width, minWidth, maxWidth)),
       abilityMenu_(terminal_, input_) {
     if (LevelCount < 0) throw std::invalid_argument(invalidLevelCountText);
     createLevel();
@@ -18,6 +19,21 @@ Game<LevelGenerator, LevelCount>::Game(int height, int width)
 
 template <class LevelGenerator, int LevelCount>
 Game<LevelGenerator, LevelCount>::~Game() {}
+
+template <class LevelGenerator, int LevelCount>
+Game<LevelGenerator, LevelCount>::Game(LoadedGame loaded)
+    : input_(terminal_), height_(loaded.info.height), width_(loaded.info.width),
+      currentLevel_(loaded.info.levelNumber), totalLevels_(loaded.info.levelCount),
+      loaded_(true), world_(std::move(loaded.world)), abilityMenu_(terminal_, input_) {
+    if (!world_) throw std::invalid_argument(loadModeErrorText);
+    std::string mode = loaded.info.generator.mode;
+    if (mode == endlessModeName) mode = randomModeName;
+    if (mode != levelGenerator_.getState().mode) {
+        throw std::invalid_argument(loadModeErrorText);
+    }
+    levelGenerator_.restoreState(loaded.info.generator);
+    backlitingMode_ = static_cast<BacklightMode>(loaded.info.backlightMode);
+}
 
 template <class LevelGenerator, int LevelCount>
 void Game<LevelGenerator, LevelCount>::createLevel() {
@@ -38,14 +54,14 @@ void Game<LevelGenerator, LevelCount>::createLevel() {
 
 template <class LevelGenerator, int LevelCount>
 bool Game<LevelGenerator, LevelCount>::isLastLevel() const {
-    return LevelCount > 0 && currentLevel_ >= LevelCount;
+    return totalLevels_ > 0 && currentLevel_ >= totalLevels_;
 }
 
 template <class LevelGenerator, int LevelCount>
 WorldView Game<LevelGenerator, LevelCount>::buildView() const {
     WorldView view = viewBuilder_.build(*world_);
     view.levelNumber = currentLevel_;
-    view.levelCount = LevelCount;
+    view.levelCount = totalLevels_;
     return view;
 }
 
@@ -62,12 +78,12 @@ template <class LevelGenerator, int LevelCount>
 SaveInfo Game<LevelGenerator, LevelCount>::getSaveInfo() const {
     SaveInfo info;
     info.levelNumber = currentLevel_;
-    info.levelCount = LevelCount;
+    info.levelCount = totalLevels_;
     info.height = height_;
     info.width = width_;
     info.backlightMode = static_cast<int>(backlitingMode_);
     info.generator = levelGenerator_.getState();
-    if (LevelCount == 0 && info.generator.mode == randomModeName) {
+    if (totalLevels_ == 0 && info.generator.mode == randomModeName) {
         info.generator.mode = endlessModeName;
     }
     return info;
@@ -85,6 +101,18 @@ void Game<LevelGenerator, LevelCount>::saveGame() {
 }
 
 template <class LevelGenerator, int LevelCount>
+bool Game<LevelGenerator, LevelCount>::loadGame() {
+    try {
+        SaveReader reader;
+        pendingLoad_ = reader.load();
+        return true;
+    } catch (const std::exception&) {
+        renderer_.setMessage(loadFailureText);
+        return false;
+    }
+}
+
+template <class LevelGenerator, int LevelCount>
 std::string Game<LevelGenerator, LevelCount>::renderWorld() {
     world_->markSeen();
     WorldView view = buildView();
@@ -95,25 +123,29 @@ std::string Game<LevelGenerator, LevelCount>::renderWorld() {
 template <class LevelGenerator, int LevelCount>
 void Game<LevelGenerator, LevelCount>::showLevelResult(LevelResult result) {
     if (result == LevelResult::Completed) {
-        terminal_.draw(renderWorld() + gameCompletedText);
+        renderer_.setMessage(gameCompletedText);
     } else if (result == LevelResult::Defeat) {
-        terminal_.draw(renderWorld() + playerDefeatedText);
+        renderer_.setMessage(playerDefeatedText);
     }
+    terminal_.draw(renderWorld());
+    terminal_.readChar();
 }
 
 template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::Run() {
+std::unique_ptr<LoadedGame> Game<LevelGenerator, LevelCount>::Run() {
     loadControls();
-    chooseAbility();
+    if (loaded_) renderer_.setMessage(loadSuccessText);
+    else if (!chooseAbility()) return nullptr;
     while (playLevel()) {
         LevelResult result = world_->getLevelResult();
         if (result == LevelResult::Defeat || isLastLevel()) {
             showLevelResult(result);
-            return;
+            return nullptr;
         }
         currentLevel_++;
         createLevel();
     }
+    return std::move(pendingLoad_);
 }
 
 template <class LevelGenerator, int LevelCount>
@@ -126,6 +158,7 @@ bool Game<LevelGenerator, LevelCount>::playLevel() {
         if (command == Command::Quit) return false;
 
         bool turnEnded = processCommand(command);
+        if (pendingLoad_) return false;
         result = world_->getLevelResult();
         if (result == LevelResult::InProgress && turnEnded) {
             world_->moveBots();
@@ -139,6 +172,10 @@ template <class LevelGenerator, int LevelCount>
 bool Game<LevelGenerator, LevelCount>::processCommand(const Command& command) {
     if (command == Command::Save) {
         saveGame();
+        return false;
+    }
+    if (command == Command::Load) {
+        loadGame();
         return false;
     }
     bool processed = movePlayer(command);
@@ -169,7 +206,7 @@ bool Game<LevelGenerator, LevelCount>::processCommand(const Command& command) {
         default:
             break;
     }
-    handleGameEvents();
+    if (!pendingLoad_) handleGameEvents();
     return processed;
 }
 
@@ -191,8 +228,10 @@ bool Game<LevelGenerator, LevelCount>::movePlayer(Command command) {
 
 template <class LevelGenerator, int LevelCount>
 bool Game<LevelGenerator, LevelCount>::useAbility() {
-    AbilityType abilityType =
+    std::optional<AbilityType> choice =
         abilityMenu_.choose(world_->getPlayer().getAllAbilityTypes());
+    if (!choice) return false;
+    AbilityType abilityType = *choice;
 
     switch (abilityType) {
         case AbilityType::Heal:
@@ -208,6 +247,7 @@ bool Game<LevelGenerator, LevelCount>::useAbility() {
             }
             std::optional<Point> target =
                 choosePointInRadius(ability->get().range());
+            if (pendingLoad_) return false;
             return world_->useAbility(world_->getPlayer(), abilityType, target);
         }
         default:
@@ -231,6 +271,9 @@ std::optional<Point> Game<LevelGenerator, LevelCount>::choosePointInRadius(int r
 
         if (command == Command::Save) {
             saveGame();
+            drawTargetSelection(view, center, point, radius);
+        } else if (command == Command::Load) {
+            if (loadGame()) return std::nullopt;
             drawTargetSelection(view, center, point, radius);
         } else if (command == Command::NextBacklightingMode) {
             nextBacklightingMode();
@@ -291,7 +334,10 @@ void Game<LevelGenerator, LevelCount>::handleGameEvents() {
     while (event) {
         switch (event->eventType) {
             case EvnetType::LevelUp:
-                chooseAbility();
+                if (!chooseAbility()) {
+                    world_->pushEvent(*event);
+                    return;
+                }
                 break;
 
             default:
@@ -302,9 +348,11 @@ void Game<LevelGenerator, LevelCount>::handleGameEvents() {
 }
 
 template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::chooseAbility() {
+bool Game<LevelGenerator, LevelCount>::chooseAbility() {
     Player& player = world_->getPlayer();
-    AbilityType abilityType = abilityMenu_.choose();
+    std::optional<AbilityType> choice = abilityMenu_.choose();
+    if (!choice) return false;
+    AbilityType abilityType = *choice;
 
     auto ability = player.getAbility(abilityType);
     if (ability) {
@@ -312,6 +360,7 @@ void Game<LevelGenerator, LevelCount>::chooseAbility() {
     } else {
         addAbility(abilityType);
     }
+    return true;
 }
 
 template <class LevelGenerator, int LevelCount>

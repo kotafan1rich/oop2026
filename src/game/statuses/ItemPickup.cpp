@@ -17,3 +17,6 @@ void ItemPickup::apply(Player& player) {
 StatusState ItemPickup::getState() const {
     return {getType(), 0, static_cast<int>(item_), collected_};
 }
+
+ItemPickup::ItemPickup(const StatusState& state)
+    : item_(static_cast<ItemType>(state.value)), collected_(state.consumed) {}

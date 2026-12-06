@@ -9,6 +9,7 @@ class Slowdown final : public Status {
     int remainingTurns_;
 
    public:
+    explicit Slowdown(const StatusState& state);
     explicit Slowdown(int turns = defaultSlowdownDuration);
     StatusType getType() const override;
     StatusState getState() const override;

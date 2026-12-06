@@ -26,3 +26,6 @@ void Burning::onTurnEnd(Robot& owner) {
 StatusState Burning::getState() const {
     return {getType(), remainingTurns_, damage_};
 }
+
+Burning::Burning(const StatusState& state)
+    : remainingTurns_(state.turns), damage_(state.value) {}

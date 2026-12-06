@@ -22,6 +22,8 @@ class RangedAttack final : public Ability {
     StatusConfig appliedStatusConfig_ = rangedBurningDefault;
 
    public:
+    RangedAttack() = default;
+    explicit RangedAttack(const AbilityState& state);
     bool use(Robot& owner, World& world, std::optional<Point> target) override;
     int energyCost() const override;
     int range() const override;

@@ -37,4 +37,5 @@ class PresetLevelGenerator {
    public:
     Point generate(World& world, int level);
     LevelGeneratorState getState() const;
+    void restoreState(const LevelGeneratorState& state);
 };

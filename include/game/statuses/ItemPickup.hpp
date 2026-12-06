@@ -11,6 +11,7 @@ class ItemPickup final : public Status {
     bool collected_ = false;
 
    public:
+    explicit ItemPickup(const StatusState& state);
     explicit ItemPickup(ItemType item);
     StatusType getType() const override;
     StatusState getState() const override;

@@ -19,3 +19,6 @@ void AttackBoost::onTurnEnd(Robot&) { --remainingTurns_; }
 StatusState AttackBoost::getState() const {
     return {getType(), remainingTurns_, bonus_};
 }
+
+AttackBoost::AttackBoost(const StatusState& state)
+    : remainingTurns_(state.turns), bonus_(state.value) {}

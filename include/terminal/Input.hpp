@@ -13,8 +13,9 @@ const std::string waitHintText = "  Rest ";
 const std::string abilityHintText = "  Ability ";
 const std::string modeHintText = "  Mode ";
 const std::string itemsHintText = "Items ";
-const std::string quitHintText = "  Quit ";
+const std::string quitHintText = "  Back ";
 const std::string saveHintText = "  Save ";
+const std::string loadHintText = "  Load ";
 const std::string bindingsJsonField = "bindings";
 const std::string commandJsonField = "command";
 const std::string keyJsonField = "key";
@@ -33,6 +34,7 @@ enum class Command {
     UseEnergyItem,
     UseAttackItem,
     Save,
+    Load,
     None,
 };
 

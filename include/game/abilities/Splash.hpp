@@ -17,6 +17,8 @@ class Splash final : public Ability {
     StatusConfig appliedStatusConfig_ = splashOverloadDefault;
 
    public:
+    Splash() = default;
+    explicit Splash(const AbilityState& state);
     bool use(Robot& owner, World& world, std::optional<Point> target) override;
     int energyCost() const override;
     int range() const override;

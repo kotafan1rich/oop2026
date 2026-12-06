@@ -1,4 +1,5 @@
 #include "game/levels/CellStatusGenerator.hpp"
+#include "game/RandomState.hpp"
 
 #include <algorithm>
 #include <array>
@@ -14,6 +15,10 @@ std::string CellStatusGenerator::getRandomState() const {
     std::ostringstream state;
     state << generator_;
     return state.str();
+}
+
+void CellStatusGenerator::setRandomState(const std::string& state) {
+    generator_ = readRandomState(state);
 }
 
 std::vector<Point> CellStatusGenerator::getWalkableCells(

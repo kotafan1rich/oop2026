@@ -7,6 +7,7 @@ class Shield final : public Status {
     int remainingShield_;
 
    public:
+    explicit Shield(const StatusState& state);
     explicit Shield(int amount);
     StatusType getType() const override;
     StatusState getState() const override;

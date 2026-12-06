@@ -59,3 +59,7 @@ void RangedAttack::upgrade() { damage_ += rangedDamageUpgrade; }
 AbilityState RangedAttack::getState() const {
     return {getType(), cost_, range_, damage_, appliedStatusConfig_};
 }
+
+RangedAttack::RangedAttack(const AbilityState& state)
+    : cost_(state.cost), range_(state.range), damage_(state.power),
+      appliedStatusConfig_(state.appliedStatus.value()) {}

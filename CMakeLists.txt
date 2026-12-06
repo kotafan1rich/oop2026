@@ -9,6 +9,11 @@ find_package(nlohmann_json CONFIG REQUIRED)
 
 add_executable(game
     src/main.cpp
+    src/game/Application.cpp
+    src/game/RandomState.cpp
+    src/game/save/SaveReader.cpp
+    src/game/save/SaveReaderUnits.cpp
+    src/game/save/SaveReaderEffects.cpp
     src/game/save/SaveWriter.cpp
 
     src/game/levels/PresetLevelGenerator.cpp
@@ -38,6 +43,7 @@ add_executable(game
     src/game/world/Point.cpp
     src/game/world/World.cpp
     src/game/menu/AbilityMenu.cpp
+    src/game/menu/MainMenu.cpp
 
     src/terminal/Input.cpp
     src/terminal/Renderer.cpp

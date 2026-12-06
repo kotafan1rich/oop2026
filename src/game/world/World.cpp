@@ -1,4 +1,5 @@
 #include "game/world/World.hpp"
+#include "game/RandomState.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -122,6 +123,10 @@ std::string World::getRandomState() const {
     std::ostringstream state;
     state << generator_;
     return state.str();
+}
+
+void World::setRandomState(const std::string& state) {
+    generator_ = readRandomState(state);
 }
 
 void World::addRobot(std::unique_ptr<Robot> robot) {

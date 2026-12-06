@@ -8,6 +8,7 @@ class AttackBoost final : public Status {
     int bonus_;
 
    public:
+    explicit AttackBoost(const StatusState& state);
     AttackBoost(int turns, int bonus);
     StatusType getType() const override;
     StatusState getState() const override;

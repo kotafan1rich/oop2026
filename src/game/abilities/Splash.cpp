@@ -56,3 +56,7 @@ void Splash::upgrade() { range_ += splashRangeUpgrade; }
 AbilityState Splash::getState() const {
     return {getType(), cost_, range_, 0, appliedStatusConfig_};
 }
+
+Splash::Splash(const AbilityState& state)
+    : cost_(state.cost), range_(state.range),
+      appliedStatusConfig_(state.appliedStatus.value()) {}

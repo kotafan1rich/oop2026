@@ -4,6 +4,10 @@ LevelGeneratorState PresetLevelGenerator::getState() const {
     return {presetModeName, {}, {}, statusGenerator_.getRandomState()};
 }
 
+void PresetLevelGenerator::restoreState(const LevelGeneratorState& state) {
+    statusGenerator_.setRandomState(state.statusRandomState);
+}
+
 Point PresetLevelGenerator::generate(World& world, int level) {
     createBorders(world);
     createWalls(world);

@@ -13,6 +13,8 @@ class Teleport final : public Ability {
     int range_ = teleportRangeDefault;
 
    public:
+    Teleport() = default;
+    explicit Teleport(const AbilityState& state);
     bool use(Robot& owner, World& world, std::optional<Point> target);
     int range() const;
     int energyCost() const;

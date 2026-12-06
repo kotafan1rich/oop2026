@@ -47,6 +47,10 @@
         {
             "command": "Save",
             "key": "k"
+        },
+        {
+            "command": "Load",
+            "key": "l"
         }
     ]
 }
