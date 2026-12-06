@@ -28,4 +28,4 @@ std::unique_ptr<Status> Heal::createAppliedStatus(int value) {
     return std::make_unique<Shield>(value);
 }
 
-void Heal::upgrade() { healCount_ += 5; }
+void Heal::upgrade() { healCount_ += healUpgradeAmount; }

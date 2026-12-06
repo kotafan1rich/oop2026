@@ -7,6 +7,7 @@
 
 constexpr int healCostDeafault = 5;
 constexpr int healCountDeafault = 20;
+constexpr int healUpgradeAmount = 5;
 
 class Heal final : public Ability {
    private:

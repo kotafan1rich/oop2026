@@ -7,6 +7,7 @@
 
 constexpr int splashCostDefault = 10;
 constexpr int splashRangeDefault = 1;
+constexpr int splashRangeUpgrade = 1;
 constexpr StatusConfig splashOverloadDefault{StatusType::Overload, 0, 0};
 
 class Splash final : public Ability {

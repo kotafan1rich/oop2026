@@ -1,5 +1,7 @@
 #include "game/abilities/Teleport.hpp"
 
+#include <algorithm>
+
 #include "game/units/Robot.hpp"
 #include "game/world/World.hpp"
 
@@ -38,7 +40,5 @@ int Teleport::energyCost() const { return cost_; }
 AbilityType Teleport::getType() const { return AbilityType::Teleport; }
 
 void Teleport::upgrade() {
-    if (cost_ > 1) {
-        cost_ -= 1;
-    }
+    cost_ = std::max(teleportMinimumCost, cost_ - teleportCostReduction);
 }

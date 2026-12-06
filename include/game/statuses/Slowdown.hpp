@@ -2,12 +2,14 @@
 
 #include "Status.hpp"
 
+constexpr int defaultSlowdownDuration = 1;
+
 class Slowdown final : public Status {
    private:
     int remainingTurns_;
 
    public:
-    explicit Slowdown(int turns = 1);
+    explicit Slowdown(int turns = defaultSlowdownDuration);
     StatusType getType() const override;
     bool isExpire() const override;
     void repeat(const Status& status) override;

@@ -51,4 +51,4 @@ std::unique_ptr<Status> Splash::createAppliedStatus() {
     return std::make_unique<Overload>();
 }
 
-void Splash::upgrade() { range_ += 1; }
+void Splash::upgrade() { range_ += splashRangeUpgrade; }

@@ -1,6 +1,6 @@
 #include "game/units/Player.hpp"
 
-#include "game/statuses/AttackBoost.hpp"
+#include <algorithm>
 
 Player::Player() : Robot(defaultPlayerSpeed) {
     setTeam(Team::Friend);
@@ -58,31 +58,23 @@ int Player::gainExp(int value) {
 int Player::expToNextLevel() const { return getLevel() * 100; }
 
 void Player::addItem(ItemType type) {
-    ++items_[static_cast<int>(type)];
+    auto item = createItem(type);
+    if (item) items_.push_back(std::move(item));
 }
 
 int Player::getItemCount(ItemType type) const {
-    return items_[static_cast<int>(type)];
+    return std::count_if(
+        items_.begin(), items_.end(),
+        [type](const auto& item) { return item->getType() == type; });
 }
 
 bool Player::useItem(ItemType type) {
-    int& count = items_[static_cast<int>(type)];
-    if (count == 0) return false;
+    auto item = std::find_if(
+        items_.begin(), items_.end(),
+        [type](const auto& item) { return item->getType() == type; });
+    if (item == items_.end() || !(*item)->use(*this)) return false;
 
-    switch (type) {
-        case ItemType::Health:
-            if (getHealth() == getMaxHealth()) return false;
-            heal(30);
-            break;
-        case ItemType::Energy:
-            if (getEnergy() == getMaxEnergy()) return false;
-            restoreEnergy(30);
-            break;
-        case ItemType::Attack:
-            addStatus(std::make_unique<AttackBoost>(3, 5));
-            break;
-    }
-    --count;
+    items_.erase(item);
     return true;
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 
-#include <array>
+#include <memory>
+#include <vector>
 
 #include "Robot.hpp"
 #include "game/items/Item.hpp"
@@ -16,7 +17,7 @@ class Player : public Robot {
     int experience_ = defaultExpiriense;
     int level_ = defaultLevel;
     int visibiltyRadius_ = defaultVisibiltyRadius;
-    std::array<int, 3> items_{};
+    std::vector<std::unique_ptr<Item>> items_;
 
    public:
     Player();

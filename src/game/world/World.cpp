@@ -15,6 +15,14 @@
 #include "game/units/Robot.hpp"
 #include "game/world/Cell.hpp"
 
+namespace {
+constexpr double noCellStatusWeight = 85;
+constexpr double oneCellStatusWeight = 12;
+constexpr double twoCellStatusesWeight = 3;
+constexpr int cellBurningDuration = 3;
+constexpr int cellShieldAmount = 20;
+}  // namespace
+
 void World::initDefaultLevel() {
     if (width_ >= 12 && height_ >= 12) {
         const int leftWall = width_ / 3;
@@ -100,8 +108,10 @@ void World::initDefaultLevel() {
 }
 
 void World::generateCellStatuses() {
-    std::discrete_distribution<int> statusCount({85, 12, 3});
-    std::uniform_int_distribution<int> itemChoice(0, 2);
+    std::discrete_distribution<int> statusCount(
+        {noCellStatusWeight, oneCellStatusWeight, twoCellStatusesWeight});
+    std::uniform_int_distribution<std::size_t> itemChoice(
+        0, availableItemTypes.size() - 1);
 
     for (auto& row : field_) {
         for (auto& cell : row) {
@@ -115,11 +125,13 @@ void World::generateCellStatuses() {
             }
 
             std::array<StatusConfig, 5> statuses = {{
-                {StatusType::Slowdown, 1, 0},
+                {StatusType::Slowdown, defaultSlowdownDuration, 0},
                 {StatusType::Overload, 0, 0},
-                {StatusType::Burning, 3, 5},
-                {StatusType::Shield, 0, 20},
-                {StatusType::ItemPickup, 0, itemChoice(generator_)},
+                {StatusType::Burning, cellBurningDuration,
+                 defaultBurningDamage},
+                {StatusType::Shield, 0, cellShieldAmount},
+                {StatusType::ItemPickup, 0,
+                 static_cast<int>(availableItemTypes[itemChoice(generator_)])},
             }};
             std::shuffle(statuses.begin(), statuses.end(), generator_);
             for (int i = 0; i < count; ++i) {
@@ -209,7 +221,8 @@ void World::addStatuses(Robot& target, Cell& cell) {
                 target.addPendingStatus(std::make_unique<Overload>());
                 break;
             case StatusType::Shield:
-                target.addPendingStatus(std::make_unique<Shield>(statusConfig.value));
+                target.addPendingStatus(
+                    std::make_unique<Shield>(statusConfig.value));
                 break;
             case StatusType::Slowdown:
                 target.addPendingStatus(
@@ -217,7 +230,8 @@ void World::addStatuses(Robot& target, Cell& cell) {
                 break;
             case StatusType::ItemPickup:
                 if (&target == player_.get()) {
-                    ItemPickup pickup(static_cast<ItemType>(statusConfig.value));
+                    ItemPickup pickup(
+                        static_cast<ItemType>(statusConfig.value));
                     pickup.apply(*player_);
                     pickedUpItem = true;
                 }

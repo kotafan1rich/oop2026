@@ -9,6 +9,10 @@ add_executable(game
     src/main.cpp
 
     src/game/Game.cpp
+    src/game/items/Item.cpp
+    src/game/items/HealthItem.cpp
+    src/game/items/EnergyItem.cpp
+    src/game/items/AttackItem.cpp
     src/game/abilities/Heal.cpp
     src/game/abilities/RangedAttack.cpp
     src/game/abilities/Splash.cpp

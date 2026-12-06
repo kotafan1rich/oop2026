@@ -4,11 +4,15 @@
 
 #include "Ability.hpp"
 #include "game/statuses/Status.hpp"
+#include "game/statuses/Burning.hpp"
 
 constexpr int rangedAttackCostDeafault = 5;
 constexpr int rangedAttackRadiusDefault = 3;
 constexpr int rangedDamageDefault = 15;
-constexpr StatusConfig rangedBurningDefault{StatusType::Burning, 3, 5};
+constexpr int rangedDamageUpgrade = 5;
+constexpr int rangedBurningDuration = 3;
+constexpr StatusConfig rangedBurningDefault{
+    StatusType::Burning, rangedBurningDuration, defaultBurningDamage};
 
 class RangedAttack final : public Ability {
    private:

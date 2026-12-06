@@ -2,13 +2,15 @@
 
 #include "Status.hpp"
 
+constexpr int defaultBurningDamage = 5;
+
 class Burning final : public Status {
    private:
     int remainingTurns_;
     int damage_;
 
    public:
-    explicit Burning(int turns, int damage = 5);
+    explicit Burning(int turns, int damage = defaultBurningDamage);
     StatusType getType() const override;
     bool isExpire() const override;
     void repeat(const Status& status) override;

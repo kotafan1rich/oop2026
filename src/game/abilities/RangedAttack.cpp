@@ -54,4 +54,4 @@ std::unique_ptr<Status> RangedAttack::createAppliedStatus() {
                                      appliedStatusConfig_.value);
 }
 
-void RangedAttack::upgrade() { damage_ += 5; }
+void RangedAttack::upgrade() { damage_ += rangedDamageUpgrade; }

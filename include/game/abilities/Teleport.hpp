@@ -4,6 +4,8 @@
 
 constexpr int teleportCostDefault = 10;
 constexpr int teleportRangeDefault = 5;
+constexpr int teleportCostReduction = 1;
+constexpr int teleportMinimumCost = 1;
 
 class Teleport final : public Ability {
    private:
