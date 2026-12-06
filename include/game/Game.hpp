@@ -28,11 +28,11 @@ const std::string saveFailureText = "Ошибка сохранения";
 const std::string loadSuccessText = "Загружено";
 const std::string loadFailureText = "Ошибка загрузки";
 
-template <class LevelGenerator, int LevelCount>
+template <class LevelGenerator, int LevelCount, class Visualization = Renderer>
 class Game {
    private:
     Terminal terminal_;
-    Renderer renderer_;
+    Visualization renderer_;
     Input input_;
     int height_;
     int width_;

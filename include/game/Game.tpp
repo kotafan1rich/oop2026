@@ -7,8 +7,8 @@
 #include "terminal/Renderer.hpp"
 #include <algorithm>
 
-template <class LevelGenerator, int LevelCount>
-Game<LevelGenerator, LevelCount>::Game(int height, int width)
+template <class LevelGenerator, int LevelCount, class Visualization>
+Game<LevelGenerator, LevelCount, Visualization>::Game(int height, int width)
     : input_(terminal_),
       height_(std::clamp(height, minHeight, maxHeight)),
       width_(std::clamp(width, minWidth, maxWidth)),
@@ -17,11 +17,11 @@ Game<LevelGenerator, LevelCount>::Game(int height, int width)
     createLevel();
 }
 
-template <class LevelGenerator, int LevelCount>
-Game<LevelGenerator, LevelCount>::~Game() {}
+template <class LevelGenerator, int LevelCount, class Visualization>
+Game<LevelGenerator, LevelCount, Visualization>::~Game() {}
 
-template <class LevelGenerator, int LevelCount>
-Game<LevelGenerator, LevelCount>::Game(LoadedGame loaded)
+template <class LevelGenerator, int LevelCount, class Visualization>
+Game<LevelGenerator, LevelCount, Visualization>::Game(LoadedGame loaded)
     : input_(terminal_), height_(loaded.info.height), width_(loaded.info.width),
       currentLevel_(loaded.info.levelNumber), totalLevels_(loaded.info.levelCount),
       loaded_(true), world_(std::move(loaded.world)), abilityMenu_(terminal_, input_) {
@@ -35,8 +35,8 @@ Game<LevelGenerator, LevelCount>::Game(LoadedGame loaded)
     backlitingMode_ = static_cast<BacklightMode>(loaded.info.backlightMode);
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::createLevel() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::createLevel() {
     auto nextWorld = std::make_unique<World>(height_, width_);
     Point start = levelGenerator_.generate(*nextWorld, currentLevel_);
     std::unique_ptr<Player> player;
@@ -52,21 +52,21 @@ void Game<LevelGenerator, LevelCount>::createLevel() {
     world_ = std::move(nextWorld);
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::isLastLevel() const {
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::isLastLevel() const {
     return totalLevels_ > 0 && currentLevel_ >= totalLevels_;
 }
 
-template <class LevelGenerator, int LevelCount>
-WorldView Game<LevelGenerator, LevelCount>::buildView() const {
+template <class LevelGenerator, int LevelCount, class Visualization>
+WorldView Game<LevelGenerator, LevelCount, Visualization>::buildView() const {
     WorldView view = viewBuilder_.build(*world_);
     view.levelNumber = currentLevel_;
     view.levelCount = totalLevels_;
     return view;
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::loadControls() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::loadControls() {
     if (!input_.loadBindings(controlsConfigPath)) {
         terminal_.draw(controlsLoadErrorText);
         terminal_.readChar();
@@ -74,8 +74,8 @@ void Game<LevelGenerator, LevelCount>::loadControls() {
     renderer_.setControlsHint(input_.getControlsHint());
 }
 
-template <class LevelGenerator, int LevelCount>
-SaveInfo Game<LevelGenerator, LevelCount>::getSaveInfo() const {
+template <class LevelGenerator, int LevelCount, class Visualization>
+SaveInfo Game<LevelGenerator, LevelCount, Visualization>::getSaveInfo() const {
     SaveInfo info;
     info.levelNumber = currentLevel_;
     info.levelCount = totalLevels_;
@@ -89,8 +89,8 @@ SaveInfo Game<LevelGenerator, LevelCount>::getSaveInfo() const {
     return info;
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::saveGame() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::saveGame() {
     try {
         SaveWriter writer;
         writer.save(saveFilePath, *world_, getSaveInfo());
@@ -100,8 +100,8 @@ void Game<LevelGenerator, LevelCount>::saveGame() {
     }
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::loadGame() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::loadGame() {
     try {
         SaveReader reader;
         pendingLoad_ = reader.load();
@@ -112,16 +112,16 @@ bool Game<LevelGenerator, LevelCount>::loadGame() {
     }
 }
 
-template <class LevelGenerator, int LevelCount>
-std::string Game<LevelGenerator, LevelCount>::renderWorld() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+std::string Game<LevelGenerator, LevelCount, Visualization>::renderWorld() {
     world_->markSeen();
     WorldView view = buildView();
     renderer_.drawWorld(view, backlitingMode_);
     return renderer_.renderWorld(view, backlitingMode_);
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::showLevelResult(LevelResult result) {
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::showLevelResult(LevelResult result) {
     if (result == LevelResult::Completed) {
         renderer_.setMessage(gameCompletedText);
     } else if (result == LevelResult::Defeat) {
@@ -131,11 +131,13 @@ void Game<LevelGenerator, LevelCount>::showLevelResult(LevelResult result) {
     terminal_.readChar();
 }
 
-template <class LevelGenerator, int LevelCount>
-std::unique_ptr<LoadedGame> Game<LevelGenerator, LevelCount>::Run() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+std::unique_ptr<LoadedGame> Game<LevelGenerator, LevelCount, Visualization>::Run() {
     loadControls();
-    if (loaded_) renderer_.setMessage(loadSuccessText);
-    else if (!chooseAbility()) return nullptr;
+    bool visualizationLoaded = renderer_.loadSettings();
+    if (!visualizationLoaded) renderer_.setMessage(visualizationLoadErrorText);
+    if (loaded_ && visualizationLoaded) renderer_.setMessage(loadSuccessText);
+    if (!loaded_ && !chooseAbility()) return nullptr;
     while (playLevel()) {
         LevelResult result = world_->getLevelResult();
         if (result == LevelResult::Defeat || isLastLevel()) {
@@ -148,8 +150,8 @@ std::unique_ptr<LoadedGame> Game<LevelGenerator, LevelCount>::Run() {
     return std::move(pendingLoad_);
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::playLevel() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::playLevel() {
     LevelResult result = world_->getLevelResult();
     while (result == LevelResult::InProgress) {
         terminal_.draw(renderWorld());
@@ -168,8 +170,8 @@ bool Game<LevelGenerator, LevelCount>::playLevel() {
     return true;
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::processCommand(const Command& command) {
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::processCommand(const Command& command) {
     if (command == Command::Save) {
         saveGame();
         return false;
@@ -210,8 +212,8 @@ bool Game<LevelGenerator, LevelCount>::processCommand(const Command& command) {
     return processed;
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::movePlayer(Command command) {
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::movePlayer(Command command) {
     switch (command) {
         case Command::Up:
             return world_->movePlayer(0, -1);
@@ -226,8 +228,8 @@ bool Game<LevelGenerator, LevelCount>::movePlayer(Command command) {
     }
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::useAbility() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::useAbility() {
     std::optional<AbilityType> choice =
         abilityMenu_.choose(world_->getPlayer().getAllAbilityTypes());
     if (!choice) return false;
@@ -256,8 +258,8 @@ bool Game<LevelGenerator, LevelCount>::useAbility() {
     return false;
 }
 
-template <class LevelGenerator, int LevelCount>
-std::optional<Point> Game<LevelGenerator, LevelCount>::choosePointInRadius(int radius) {
+template <class LevelGenerator, int LevelCount, class Visualization>
+std::optional<Point> Game<LevelGenerator, LevelCount, Visualization>::choosePointInRadius(int radius) {
     Point point = world_->getPlayer().getPosition();
     Point center = point;
     WorldView view = buildView();
@@ -284,8 +286,8 @@ std::optional<Point> Game<LevelGenerator, LevelCount>::choosePointInRadius(int r
     }
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::drawTargetSelection(const WorldView& view, const Point& center,
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::drawTargetSelection(const WorldView& view, const Point& center,
                                 const Point& point, int radius) {
     renderer_.drawWorld(view, backlitingMode_);
     renderer_.highlightCircle(view, center.getX(), center.getY(), radius + 1);
@@ -293,8 +295,8 @@ void Game<LevelGenerator, LevelCount>::drawTargetSelection(const WorldView& view
     terminal_.draw(renderer_.renderWorld(view, backlitingMode_));
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::moveTarget(Point& point, const Point& center, int radius,
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::moveTarget(Point& point, const Point& center, int radius,
                        Command command) {
     int x = point.getX();
     int y = point.getY();
@@ -320,16 +322,16 @@ bool Game<LevelGenerator, LevelCount>::moveTarget(Point& point, const Point& cen
     return true;
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::nextBacklightingMode() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::nextBacklightingMode() {
     int next = (static_cast<int>(backlitingMode_) + 1) %
                static_cast<int>(BacklightMode::Count_);
 
     backlitingMode_ = static_cast<BacklightMode>(next);
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::handleGameEvents() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::handleGameEvents() {
     std::optional<GameEvent> event = world_->popEvent();
     while (event) {
         switch (event->eventType) {
@@ -347,8 +349,8 @@ void Game<LevelGenerator, LevelCount>::handleGameEvents() {
     }
 }
 
-template <class LevelGenerator, int LevelCount>
-bool Game<LevelGenerator, LevelCount>::chooseAbility() {
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::chooseAbility() {
     Player& player = world_->getPlayer();
     std::optional<AbilityType> choice = abilityMenu_.choose();
     if (!choice) return false;
@@ -363,13 +365,13 @@ bool Game<LevelGenerator, LevelCount>::chooseAbility() {
     return true;
 }
 
-template <class LevelGenerator, int LevelCount>
-void Game<LevelGenerator, LevelCount>::addAbility(AbilityType abilityType) {
+template <class LevelGenerator, int LevelCount, class Visualization>
+void Game<LevelGenerator, LevelCount, Visualization>::addAbility(AbilityType abilityType) {
     world_->getPlayer().addAbility(createAbility(abilityType));
 }
 
-template <class LevelGenerator, int LevelCount>
-std::unique_ptr<Ability> Game<LevelGenerator, LevelCount>::createAbility(AbilityType abilityType) const {
+template <class LevelGenerator, int LevelCount, class Visualization>
+std::unique_ptr<Ability> Game<LevelGenerator, LevelCount, Visualization>::createAbility(AbilityType abilityType) const {
     switch (abilityType) {
         case AbilityType::Heal:
             return std::make_unique<Heal>();

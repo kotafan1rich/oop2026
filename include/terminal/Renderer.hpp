@@ -8,26 +8,7 @@
 
 const std::string levelProgressText = "STAGE ";
 const std::string endlessLevelsText = "endless";
-
-struct RenderIcons {
-    char floor = ' ';
-    char wall = '#';
-    char swamp = '~';
-    char player = '&';
-    char enemy = '@';
-    char friendly = 'H';
-    char factory = '+';
-    char deadRobot = '%';
-    char unknown = '*';
-};
-
-struct RenderStatuses {
-    static constexpr std::string_view slowdown = "\033[30;43m Slowdown \033[0m";
-    static constexpr std::string_view overload = "\033[30;45m Overload \033[0m";
-    static constexpr std::string_view burning = "\033[37;41m Burning \033[0m";
-    static constexpr std::string_view shield = "\033[37;44m Shield \033[0m";
-    static constexpr std::string_view attackBoost = "\033[30;42m Attack Boost \033[0m";
-};
+const std::string visualizationLoadErrorText = "Ошибка визуализации: стандартные настройки";
 
 enum class Color {
     Default,
@@ -35,7 +16,22 @@ enum class Color {
     Green,
     Yellow,
     Blue,
+    Black,
+    Magenta,
+    Cyan,
+    White,
 };
+
+constexpr Color abilityRadiusBackground = Color::Red;
+constexpr Color abilityTargetBackground = Color::Yellow;
+
+const std::vector<std::string> foregroundColorCodes{
+    "", "\033[31m", "\033[32m", "\033[33m", "\033[34m",
+    "\033[30m", "\033[35m", "\033[36m", "\033[37m"};
+const std::vector<std::string> backgroundColorCodes{
+    "", "\033[41m", "\033[42m", "\033[43m", "\033[44m",
+    "\033[40m", "\033[45m", "\033[46m", "\033[47m"};
+const std::string resetColorCode = "\033[0m";
 
 enum class BacklightMode {
     Default,
@@ -46,6 +42,29 @@ enum class BacklightMode {
     Count_,
 };
 
+enum class RenderObject {
+    Floor,
+    Wall,
+    Swamp,
+    Player,
+    Enemy,
+    Friendly,
+    Factory,
+    DeadRobot,
+    Unknown,
+    Unseen,
+
+    Count_,
+};
+
+struct RenderStatuses {
+    static constexpr std::string_view slowdown = "\033[30;43m Slowdown \033[0m";
+    static constexpr std::string_view overload = "\033[30;45m Overload \033[0m";
+    static constexpr std::string_view burning = "\033[37;41m Burning \033[0m";
+    static constexpr std::string_view shield = "\033[37;44m Shield \033[0m";
+    static constexpr std::string_view attackBoost = "\033[30;42m Attack Boost \033[0m";
+};
+
 struct RenderCell {
     char symbol = ' ';
     Color foreground = Color::Default;
@@ -54,15 +73,43 @@ struct RenderCell {
     std::string withColor() const;
 };
 
+const std::vector<RenderCell> standardRenderObjects{
+    {' ', Color::Default, Color::Default},
+    {'#', Color::Default, Color::Default},
+    {'~', Color::Default, Color::Default},
+    {'&', Color::Green, Color::Default},
+    {'@', Color::Default, Color::Default},
+    {'H', Color::Default, Color::Default},
+    {'+', Color::Default, Color::Default},
+    {'%', Color::Default, Color::Default},
+    {'*', Color::Default, Color::Default},
+    {' ', Color::Default, Color::Default},
+};
+
+struct RenderModeSettings {
+    std::vector<RenderCell> objects;
+    Color blockedBackground = Color::Default;
+    Color statusBackground = Color::Default;
+};
+
 class Renderer {
    private:
-    RenderIcons icons_;
+    std::vector<RenderModeSettings> settings_;
     std::vector<RenderCell> cells_;
     std::string controlsHint_;
     std::string message_;
 
     bool isInsideCircle(int x, int y, int centerX, int centerY, int radius) const;
     std::string getLevelProgress(const WorldView& view) const;
+    RenderCell getObjectStyle(BacklightMode mode, RenderObject object) const;
+    RenderObject getTerrainObject(const CellView& cell) const;
+    RenderObject getRobotObject(const RobotView& robot) const;
+    RenderCell getEntityCell(BacklightMode mode, RenderObject object,
+                             const CellView& cell) const;
+
+   protected:
+    void setDefaultSettings();
+    void setSettings(std::vector<RenderModeSettings> settings);
 
    public:
     Renderer();
@@ -71,7 +118,7 @@ class Renderer {
     void setControlsHint(const std::string& hint);
     void setMessage(const std::string& message);
 
-    const RenderIcons& getIcons() const;
+    bool loadSettings();
 
     std::string renderWorld(const WorldView& view, BacklightMode mode);
 
@@ -81,7 +128,7 @@ class Renderer {
 
     void drawWorld(const WorldView& view, BacklightMode mode);
     void drawField(const WorldView& view, BacklightMode mode);
-    void drawFactory(const WorldView& view);
+    void drawFactory(const WorldView& view, BacklightMode mode);
     void drawRobots(const WorldView& view, BacklightMode mode);
     void drawPlayer(const WorldView& view, BacklightMode mode);
 
@@ -93,12 +140,7 @@ class Renderer {
 
     void setCell(int x, int y, int rowLength, RenderCell cell);
 
-    char getTerrainSymbol(const CellView& cell) const;
-    char getRobotSymbol(const RobotView& robot) const;
-    char getFactorySymbol() const;
-
     Color getTerrainColor(BacklightMode mode, const CellView& cell) const;
-    Color getRobotColor(BacklightMode mode, const RobotView& robot) const;
 
     std::string getStatusText(ViewStatus statusType);
     std::string getModeText(BacklightMode currentMode,

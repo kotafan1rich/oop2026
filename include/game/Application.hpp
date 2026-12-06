@@ -6,7 +6,7 @@
 #include "game/menu/MainMenu.hpp"
 #include "game/save/LoadedGame.hpp"
 
-const std::string gameUsageText = "Usage: ./build/game [preset|random|endless|file|load]";
+const std::string invalidGameModeText = "Unknown game mode";
 const std::string menuErrorText = "Ошибка: ";
 constexpr int initialWorldHeight = 30;
 constexpr int initialWorldWidth = 30;
@@ -21,5 +21,5 @@ class Application {
                                        std::unique_ptr<LoadedGame> loaded);
 
    public:
-    void run(const std::string& initialMode);
+    void run();
 };

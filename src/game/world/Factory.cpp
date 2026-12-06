@@ -64,9 +64,7 @@ std::unique_ptr<Robot> Factory::spawn(std::mt19937& generator) {
     newRobot->setLevel(robotConfig_.level);
     newRobot->setAttack(robotConfig_.attack);
     newRobot->setMaxEnergy(robotConfig_.maxEnergy);
-    newRobot->setEnergy(robotConfig_.maxEnergy);
     newRobot->setMaxHealth(robotConfig_.maxHealth);
-    newRobot->setHealth(robotConfig_.maxHealth);
 
     AbilityType abilityType = getRandomAbility(generator);
 

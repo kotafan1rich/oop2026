@@ -7,14 +7,15 @@
 #include "game/levels/PresetLevelGenerator.hpp"
 #include "game/levels/RandomLevelGenerator.hpp"
 #include "game/save/SaveReader.hpp"
+#include "terminal/FileRenderer.hpp"
 
 template <class Generator, int Count>
 std::unique_ptr<LoadedGame> Application::runGame(std::unique_ptr<LoadedGame> loaded) {
     if (loaded) {
-        Game<Generator, Count> game(std::move(*loaded));
+        Game<Generator, Count, FileRenderer> game(std::move(*loaded));
         return game.Run();
     }
-    Game<Generator, Count> game(initialWorldHeight, initialWorldWidth);
+    Game<Generator, Count, FileRenderer> game(initialWorldHeight, initialWorldWidth);
     return game.Run();
 }
 
@@ -24,11 +25,11 @@ std::unique_ptr<LoadedGame> Application::runMode(
     if (mode == randomModeName) return runGame<RandomLevelGenerator, randomLevelCount>(std::move(loaded));
     if (mode == endlessModeName) return runGame<RandomLevelGenerator, 0>(std::move(loaded));
     if (mode == fileModeName) return runGame<FileLevelGenerator, fileLevelCount>(std::move(loaded));
-    throw std::invalid_argument(gameUsageText);
+    throw std::invalid_argument(invalidGameModeText);
 }
 
-void Application::run(const std::string& initialMode) {
-    std::string mode = initialMode;
+void Application::run() {
+    std::string mode;
     std::string message;
     std::unique_ptr<LoadedGame> loaded;
     while (true) {

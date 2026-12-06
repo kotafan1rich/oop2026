@@ -1,0 +1,228 @@
+{
+    "modes": {
+        "Default": {
+            "objects": {
+                "floor": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "wall": {
+                    "symbol": "#",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "swamp": {
+                    "symbol": "~",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "player": {
+                    "symbol": "&",
+                    "foreground": "green",
+                    "background": "default"
+                },
+                "enemy": {
+                    "symbol": "@",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "friendly": {
+                    "symbol": "H",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "factory": {
+                    "symbol": "+",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "dead_robot": {
+                    "symbol": "%",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unknown": {
+                    "symbol": "*",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unseen": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                }
+            },
+            "blocked_background": "default",
+            "status_background": "default"
+        },
+        "Enemies": {
+            "objects": {
+                "floor": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "wall": {
+                    "symbol": "#",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "swamp": {
+                    "symbol": "~",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "player": {
+                    "symbol": "&",
+                    "foreground": "green",
+                    "background": "default"
+                },
+                "enemy": {
+                    "symbol": "@",
+                    "foreground": "red",
+                    "background": "default"
+                },
+                "friendly": {
+                    "symbol": "H",
+                    "foreground": "green",
+                    "background": "default"
+                },
+                "factory": {
+                    "symbol": "+",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "dead_robot": {
+                    "symbol": "%",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unknown": {
+                    "symbol": "*",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unseen": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                }
+            },
+            "blocked_background": "default",
+            "status_background": "default"
+        },
+        "WalkableCells": {
+            "objects": {
+                "floor": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "wall": {
+                    "symbol": "#",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "swamp": {
+                    "symbol": "~",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "player": {
+                    "symbol": "&",
+                    "foreground": "green",
+                    "background": "default"
+                },
+                "enemy": {
+                    "symbol": "@",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "friendly": {
+                    "symbol": "H",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "factory": {
+                    "symbol": "+",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "dead_robot": {
+                    "symbol": "%",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unknown": {
+                    "symbol": "*",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unseen": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                }
+            },
+            "blocked_background": "yellow",
+            "status_background": "default"
+        },
+        "StatusCells": {
+            "objects": {
+                "floor": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "wall": {
+                    "symbol": "#",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "swamp": {
+                    "symbol": "~",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "player": {
+                    "symbol": "&",
+                    "foreground": "green",
+                    "background": "default"
+                },
+                "enemy": {
+                    "symbol": "@",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "friendly": {
+                    "symbol": "H",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "factory": {
+                    "symbol": "+",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "dead_robot": {
+                    "symbol": "%",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unknown": {
+                    "symbol": "*",
+                    "foreground": "default",
+                    "background": "default"
+                },
+                "unseen": {
+                    "symbol": " ",
+                    "foreground": "default",
+                    "background": "default"
+                }
+            },
+            "blocked_background": "default",
+            "status_background": "blue"
+        }
+    }
+}

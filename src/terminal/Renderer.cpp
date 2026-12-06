@@ -2,11 +2,19 @@
 
 #include <string>
 
-Renderer::Renderer() {}
+Renderer::Renderer() { setDefaultSettings(); }
 
 Renderer::~Renderer() {}
 
-const RenderIcons& Renderer::getIcons() const { return icons_; }
+bool Renderer::loadSettings() { return true; }
+
+void Renderer::setSettings(std::vector<RenderModeSettings> settings) {
+    settings_ = std::move(settings);
+}
+
+RenderCell Renderer::getObjectStyle(BacklightMode mode, RenderObject object) const {
+    return settings_[static_cast<int>(mode)].objects[static_cast<int>(object)];
+}
 
 std::string Renderer::renderWorld(const WorldView& view, BacklightMode mode) {
     std::string buffer;
@@ -22,7 +30,7 @@ std::string Renderer::renderWorld(const WorldView& view, BacklightMode mode) {
 
 void Renderer::drawWorld(const WorldView& view, BacklightMode mode) {
     drawField(view, mode);
-    drawFactory(view);
+    drawFactory(view, mode);
     drawRobots(view, mode);
     drawPlayer(view, mode);
 }
@@ -44,14 +52,16 @@ void Renderer::highlightCircle(const WorldView& view, int centerX, int centerY,
                  !isInsideCircle(x + 1, y, centerX, centerY, radius) ||
                  !isInsideCircle(x, y - 1, centerX, centerY, radius) ||
                  !isInsideCircle(x, y + 1, centerX, centerY, radius));
-            if (isEdge) cells_[y * view.width + x].background = Color::Red;
+            if (isEdge) cells_[y * view.width + x].background =
+                abilityRadiusBackground;
         }
     }
 }
 
 void Renderer::highlightPoint(const WorldView& view, int x, int y) {
     if (x >= 0 && x < view.width && y >= 0 && y < view.height) {
-        cells_[y * view.width + x].background = Color::Yellow;
+        cells_[y * view.width + x].background =
+            abilityTargetBackground;
     }
 }
 
@@ -65,13 +75,13 @@ void Renderer::drawField(const WorldView& view, BacklightMode mode) {
     }
 }
 
-void Renderer::drawFactory(const WorldView& view) {
+void Renderer::drawFactory(const WorldView& view, BacklightMode mode) {
     for (int y = 0; y < view.height; y++) {
         for (int x = 0; x < view.width; x++) {
             int index = y * view.width + x;
             const CellView& cell = view.cells[index];
             if (cell.factory && cell.seen) {
-                cells_[index].symbol = getFactorySymbol();
+                cells_[index] = getEntityCell(mode, RenderObject::Factory, cell);
             }
         }
     }
@@ -80,10 +90,7 @@ void Renderer::drawFactory(const WorldView& view) {
 void Renderer::drawRobots(const WorldView& view, BacklightMode mode) {
     for (const RobotView& robot : view.robots) {
         const CellView& cell = view.cells[robot.y * view.width + robot.x];
-        RenderCell renderCell;
-        renderCell.symbol = getRobotSymbol(robot);
-        renderCell.foreground = getRobotColor(mode, robot);
-        renderCell.background = getTerrainColor(mode, cell);
+        RenderCell renderCell = getEntityCell(mode, getRobotObject(robot), cell);
         setCell(robot.x, robot.y, view.width, renderCell);
     }
 }
@@ -91,19 +98,16 @@ void Renderer::drawRobots(const WorldView& view, BacklightMode mode) {
 void Renderer::drawPlayer(const WorldView& view, BacklightMode mode) {
     const PlayerView& player = view.player;
     const CellView& cell = view.cells[player.y * view.width + player.x];
-    RenderCell renderCell;
-    renderCell.symbol = icons_.player;
-    renderCell.foreground = Color::Green;
-    renderCell.background = getTerrainColor(mode, cell);
-    if (player.dead) renderCell.symbol = icons_.deadRobot;
+    RenderObject object = player.dead ? RenderObject::DeadRobot : RenderObject::Player;
+    RenderCell renderCell = getEntityCell(mode, object, cell);
     setCell(player.x, player.y, view.width, renderCell);
 }
 
 RenderCell Renderer::getTerrainRenderCell(BacklightMode mode,
                                           const CellView& cell) {
-    RenderCell renderCell;
-    renderCell.symbol = getTerrainSymbol(cell);
-    renderCell.background = getTerrainColor(mode, cell);
+    RenderCell renderCell = getObjectStyle(mode, getTerrainObject(cell));
+    Color background = getTerrainColor(mode, cell);
+    if (background != Color::Default) renderCell.background = background;
     return renderCell;
 }
 
@@ -176,53 +180,38 @@ void Renderer::setCell(int x, int y, int rowLength, RenderCell cell) {
     }
 }
 
-char Renderer::getTerrainSymbol(const CellView& cell) const {
-    if (!cell.seen) return icons_.floor;
+RenderObject Renderer::getTerrainObject(const CellView& cell) const {
+    if (!cell.seen) return RenderObject::Unseen;
     switch (cell.terrain) {
         case ViewTerrain::Floor:
-            if (cell.visible) return icons_.floor;
-            return icons_.unknown;
-        case ViewTerrain::Wall:
-            return icons_.wall;
-        case ViewTerrain::Swamp:
-            return icons_.swamp;
+            if (cell.visible) return RenderObject::Floor;
+            return RenderObject::Unknown;
+        case ViewTerrain::Wall: return RenderObject::Wall;
+        case ViewTerrain::Swamp: return RenderObject::Swamp;
     }
-    return icons_.unknown;
+    return RenderObject::Unknown;
 }
 
-Color Renderer::getTerrainColor(BacklightMode mode,
-                                const CellView& cell) const {
-    switch (mode) {
-        case BacklightMode::WalkableCells:
-            if (!cell.walkable && cell.seen) return Color::Yellow;
-            break;
-        case BacklightMode::StatusCells:
-            if (cell.hasStatus && cell.visible) return Color::Blue;
-            break;
-        default:
-            break;
-    }
+Color Renderer::getTerrainColor(BacklightMode mode, const CellView& cell) const {
+    const RenderModeSettings& settings = settings_[static_cast<int>(mode)];
+    if (!cell.walkable && cell.seen) return settings.blockedBackground;
+    if (cell.hasStatus && cell.visible) return settings.statusBackground;
     return Color::Default;
 }
 
-char Renderer::getRobotSymbol(const RobotView& robot) const {
-    if (robot.dead) return icons_.deadRobot;
-    if (robot.friendly) return icons_.friendly;
-    return icons_.enemy;
+RenderObject Renderer::getRobotObject(const RobotView& robot) const {
+    if (robot.dead) return RenderObject::DeadRobot;
+    if (robot.friendly) return RenderObject::Friendly;
+    return RenderObject::Enemy;
 }
 
-Color Renderer::getRobotColor(BacklightMode mode,
-                              const RobotView& robot) const {
-    if (mode == BacklightMode::Enemies) {
-        if (robot.sameTeam) return Color::Green;
-        return Color::Red;
+RenderCell Renderer::getEntityCell(BacklightMode mode, RenderObject object,
+                                   const CellView& cell) const {
+    RenderCell result = getObjectStyle(mode, object);
+    if (result.background == Color::Default) {
+        result.background = getTerrainColor(mode, cell);
     }
-    return Color::Default;
-}
-
-char Renderer::getFactorySymbol() const {
-    RenderIcons icons = getIcons();
-    return icons.factory;
+    return result;
 }
 
 std::string Renderer::getStatusText(ViewStatus statusType) {
@@ -269,47 +258,11 @@ std::string Renderer::getModeText(BacklightMode selectedMode,
 }
 
 std::string RenderCell::withColor() const {
-    std::string result;
-
-    switch (foreground) {
-        case Color::Red:
-            result += "\033[31m";
-            break;
-        case Color::Green:
-            result += "\033[32m";
-            break;
-        case Color::Yellow:
-            result += "\033[33m";
-            break;
-        case Color::Blue:
-            result += "\033[34m";
-            break;
-        case Color::Default:
-            break;
-    }
-
-    switch (background) {
-        case Color::Red:
-            result += "\033[41m";
-            break;
-        case Color::Green:
-            result += "\033[42m";
-            break;
-        case Color::Yellow:
-            result += "\033[43m";
-            break;
-        case Color::Blue:
-            result += "\033[44m";
-            break;
-        case Color::Default:
-            break;
-    }
-
+    std::string result = foregroundColorCodes[static_cast<int>(foreground)];
+    result += backgroundColorCodes[static_cast<int>(background)];
     result += symbol;
-
     if (foreground != Color::Default || background != Color::Default) {
-        result += "\033[0m";
+        result += resetColorCode;
     }
-
     return result;
 }

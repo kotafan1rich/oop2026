@@ -47,6 +47,8 @@ add_executable(game
 
     src/terminal/Input.cpp
     src/terminal/Renderer.cpp
+    src/terminal/RenderSettings.cpp
+    src/terminal/FileRenderer.cpp
     src/terminal/Terminal.cpp
 )
 
