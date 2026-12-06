@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <string_view>
 
 #include "game/world/World.hpp"
@@ -53,10 +54,13 @@ class Renderer {
    private:
     RenderIcons icons_;
     std::vector<RenderCell> cells_;
+    std::string controlsHint_;
 
    public:
     Renderer();
     ~Renderer();
+
+    void setControlsHint(const std::string& hint);
 
     const RenderIcons& getIcons() const;
 

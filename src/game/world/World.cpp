@@ -15,14 +15,6 @@
 #include "game/units/Robot.hpp"
 #include "game/world/Cell.hpp"
 
-namespace {
-constexpr double noCellStatusWeight = 85;
-constexpr double oneCellStatusWeight = 12;
-constexpr double twoCellStatusesWeight = 3;
-constexpr int cellBurningDuration = 3;
-constexpr int cellShieldAmount = 20;
-}  // namespace
-
 void World::initDefaultLevel() {
     if (width_ >= 12 && height_ >= 12) {
         const int leftWall = width_ / 3;

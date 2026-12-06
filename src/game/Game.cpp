@@ -61,6 +61,11 @@ Game::Game(int height, int width)
 Game::~Game() {}
 
 void Game::Run() {
+    if (!input_.loadBindings(controlsConfigPath)) {
+        terminal_.draw(controlsLoadErrorText);
+        terminal_.readChar();
+    }
+    renderer_.setControlsHint(input_.getControlsHint());
     chooseAbility();
 
     while (true) {

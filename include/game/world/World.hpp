@@ -15,6 +15,11 @@ constexpr int maxHeight = 100;
 constexpr int maxWidth = 100;
 constexpr int minHeight = 5;
 constexpr int minWidth = 5;
+constexpr double noCellStatusWeight = 85;
+constexpr double oneCellStatusWeight = 12;
+constexpr double twoCellStatusesWeight = 3;
+constexpr int cellBurningDuration = 3;
+constexpr int cellShieldAmount = 20;
 
 enum class MoveResult {
     Blocked,

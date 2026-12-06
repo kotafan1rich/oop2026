@@ -1,12 +1,20 @@
 #pragma once
 
 #include <optional>
+#include <string>
 
 #include "game/menu/AbilityMenu.hpp"
 #include "game/world/World.hpp"
 #include "terminal/Input.hpp"
 #include "terminal/Renderer.hpp"
 #include "terminal/Terminal.hpp"
+
+const std::string controlsConfigPath = "config/controls.txt";
+const std::string controlsLoadErrorText =
+    "Не удалось загрузить " + controlsConfigPath +
+    ": файл отсутствует или содержит ошибки.\n"
+    "Используется стандартное управление.\n"
+    "Нажмите любую клавишу, чтобы продолжить.\n";
 
 class Game {
    private:

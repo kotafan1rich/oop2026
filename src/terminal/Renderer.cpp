@@ -166,12 +166,16 @@ std::string Renderer::getInterface(const World& world, BacklightMode mode) {
               std::to_string(player.getExperience()) + "/" +
               std::to_string(player.expToNextLevel()) + '\n';
 
-    buffer += "Items: 1 Health " + std::to_string(player.getItemCount(ItemType::Health)) +
-              "  2 Energy " + std::to_string(player.getItemCount(ItemType::Energy)) +
-              "  3 Attack " + std::to_string(player.getItemCount(ItemType::Attack)) + "\n";
-    buffer += "WASD: move  R/Space: rest  Q: quit  E: use ability  Tab: mode\n";
+    buffer += "Items: Health " + std::to_string(player.getItemCount(ItemType::Health)) +
+              "  Energy " + std::to_string(player.getItemCount(ItemType::Energy)) +
+              "  Attack " + std::to_string(player.getItemCount(ItemType::Attack)) + "\n";
+    buffer += controlsHint_;
 
     return buffer;
+}
+
+void Renderer::setControlsHint(const std::string& hint) {
+    controlsHint_ = hint;
 }
 
 std::string Renderer::getStatusStat(const Player& player) {

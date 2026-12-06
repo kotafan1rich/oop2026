@@ -1,0 +1,14 @@
+# Формат: команда клавиша. Каждая команда и клавиша встречаются один раз.
+# Специальные клавиши: SPACE, ENTER, TAB. Регистр букв имеет значение.
+Up w
+Down s
+Right d
+Left a
+Wait r
+Quit q
+Use e
+Enter ENTER
+NextBacklightingMode TAB
+UseHealthItem 1
+UseEnergyItem 2
+UseAttackItem 3
