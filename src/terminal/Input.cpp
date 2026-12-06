@@ -5,7 +5,6 @@
 
 char Input::parseKey(const std::string& name) const {
     if (name == spaceKeyName) return ' ';
-    if (name == enterKeyName) return '\n';
     if (name == tabKeyName) return '\t';
     if (name.size() == 1 && name[0] >= '!' && name[0] <= '~') {
         return name[0];
@@ -15,7 +14,6 @@ char Input::parseKey(const std::string& name) const {
 
 std::string Input::keyName(char key) const {
     if (key == ' ') return spaceKeyName;
-    if (key == '\n') return enterKeyName;
     if (key == '\t') return tabKeyName;
     return std::string(1, key);
 }
@@ -35,7 +33,6 @@ void Input::setDefaultBindings() {
         {"Wait", Command::Wait, 'r'},
         {"Quit", Command::Quit, 'q'},
         {"Use", Command::Use, 'e'},
-        {"Enter", Command::Enter, '\n'},
         {"NextBacklightingMode", Command::NextBacklightingMode, '\t'},
         {"UseHealthItem", Command::UseHealthItem, '1'},
         {"UseEnergyItem", Command::UseEnergyItem, '2'},
@@ -94,15 +91,24 @@ bool Input::addBinding(const std::string& commandName, char key,
 }
 
 std::string Input::getControlsHint() const {
-    int count = 0;
-    std::string hint = "Controls:\n";
-    for (const KeyBinding& binding : bindings_) {
-        hint += "  " + binding.name + "=" + keyName(binding.key);
-        count++;
-        if (count % controlsBindingsPerLine == 0) hint += "\n";
-    }
-    if (count % controlsBindingsPerLine != 0) hint += "\n";
+    std::string hint = movementHintText + getKeyName(Command::Up) + "/" +
+                       getKeyName(Command::Down) + "/" +
+                       getKeyName(Command::Left) + "/" + getKeyName(Command::Right);
+    hint += waitHintText + getKeyName(Command::Wait);
+    hint += abilityHintText + getKeyName(Command::Use);
+    hint += modeHintText + getKeyName(Command::NextBacklightingMode) + "\n";
+    hint += itemsHintText + getKeyName(Command::UseHealthItem) + "/" +
+            getKeyName(Command::UseEnergyItem) + "/" +
+            getKeyName(Command::UseAttackItem);
+    hint += quitHintText + getKeyName(Command::Quit) + "\n";
     return hint;
+}
+
+std::string Input::getKeyName(Command command) const {
+    for (const KeyBinding& binding : bindings_) {
+        if (binding.command == command) return keyName(binding.key);
+    }
+    return {};
 }
 
 Command Input::getCommand() const {
@@ -111,6 +117,7 @@ Command Input::getCommand() const {
 
 Command Input::getCommand(char key) const {
     if (key == '\0') return Command::Quit;
+    if (key == '\n') return Command::Enter;
     for (const KeyBinding& binding : bindings_) {
         if (binding.key == key) return binding.command;
     }

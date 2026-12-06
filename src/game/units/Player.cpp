@@ -17,14 +17,6 @@ void Player::setExperience(int experience) {
 
 int Player::getExperience() const { return experience_; }
 
-void Player::setLevel(int level) {
-    if (level > 0) {
-        level_ = level;
-    }
-}
-
-int Player::getLevel() const { return level_; }
-
 void Player::setVisibiltyRadius(int radius) {
     if (radius > 0) {
         visibiltyRadius_ = radius;
@@ -43,19 +35,24 @@ int Player::gainExp(int value) {
     }
 
     experience_ += value;
-    int levelBefore = level_;
+    int levelBefore = getLevel();
     while (experience_ >= expToNextLevel()) {
         experience_ -= expToNextLevel();
-        level_++;
+        setLevel(getLevel() + 1);
 
-        setMaxHealth(getMaxHealth() + 10);
-        setAttack(getBaseAttack() + 5);
-        setMaxEnergy(getMaxEnergy() + 5);
+        setMaxHealth(getMaxHealth() + healthPerLevel);
+        setAttack(getBaseAttack() + attackPerLevel);
+        setMaxEnergy(getMaxEnergy() + energyPerLevel);
     }
-    return level_ - levelBefore;
+    return getLevel() - levelBefore;
 }
 
-int Player::expToNextLevel() const { return getLevel() * 100; }
+int Player::expToNextLevel() const { return getLevel() * experiencePerLevel; }
+
+void Player::prepareForLevel() {
+    clearStatuses();
+    setEnergy(getMaxEnergy());
+}
 
 void Player::addItem(ItemType type) {
     auto item = createItem(type);

@@ -5,6 +5,7 @@
 #include "game/units/Robot.hpp"
 
 constexpr int defaultSpawnInterval = 10;
+constexpr int defaultFactorySize = 2;
 
 struct RobotConfig {
     int attack = 5;
@@ -12,6 +13,7 @@ struct RobotConfig {
     int maxEnergy = 10;
     int maxHealth = 20;
     AbilityType ability = AbilityType::Heal;
+    int level = defaultLevel;
 };
 
 class Factory {
@@ -24,7 +26,8 @@ class Factory {
     int stepCounter_ = 0;
 
    public:
-    Factory(RobotConfig robotConfig, int height = 2, int width = 2);
+    Factory(RobotConfig robotConfig, int height = defaultFactorySize,
+            int width = defaultFactorySize);
     ~Factory();
 
     void setX(int x);

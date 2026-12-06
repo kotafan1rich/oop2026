@@ -14,6 +14,10 @@ constexpr int defaultEnergy = 100;
 constexpr int defaultMaxEnergy = 100;
 constexpr int defaultEnergyRecovery = 1;
 constexpr int defaultRobotHeal = 10;
+constexpr int defaultLevel = 1;
+constexpr int healthPerLevel = 10;
+constexpr int attackPerLevel = 5;
+constexpr int energyPerLevel = 5;
 
 enum class Team { Friend, Enemy };
 
@@ -28,6 +32,7 @@ class Robot {
    private:
     Point point_ = Point(0, 0);
     Team team_ = Team::Enemy;
+    int level_ = defaultLevel;
     int health_ = maxHealth;
     int maxHealth_ = maxHealth;
     int attack_ = defaultAttack;
@@ -72,6 +77,8 @@ class Robot {
     void restoreEnergy(int value);
 
     virtual int gainExp(int value);
+    void setLevel(int level);
+    int getLevel() const;
 
     void addAbility(std::unique_ptr<Ability> ability);
     const std::vector<std::unique_ptr<Ability>>& getAllAbilities() const;
@@ -86,6 +93,7 @@ class Robot {
     std::optional<std::reference_wrapper<Status>> getStatus(
         StatusType statusType) const;
     void clearExpiredStatuses();
+    void clearStatuses();
 
     bool attack(Robot& other);
     bool attack(Robot& other, int damage);

@@ -9,14 +9,14 @@ Renderer::~Renderer() {}
 const RenderIcons& Renderer::getIcons() const { return icons_; }
 
 std::string Renderer::renderWorld(const WorldView& view, BacklightMode mode) {
-    std::string buffer = "\n";
+    std::string buffer;
     for (int y = 0; y < view.height; y++) {
         for (int x = 0; x < view.width; x++) {
             buffer += cells_[y * view.width + x].withColor();
         }
         buffer += "\n";
     }
-    buffer += "\n" + getInterface(view, mode);
+    buffer += getInterface(view, mode);
     return buffer;
 }
 
@@ -109,11 +109,11 @@ RenderCell Renderer::getTerrainRenderCell(BacklightMode mode,
 std::string Renderer::getInterface(const WorldView& view, BacklightMode mode) {
     const PlayerView& player = view.player;
 
-    std::string buffer = getStatusStat(player) + "\n";
+    std::string buffer = getLevelProgress(view) + getStatusStat(player) + "\n";
 
-    buffer += "\n" + getBacklightModes(mode) + "\n";
+    buffer += getBacklightModes(mode) + "\n";
 
-    buffer += "\nHealth: " + std::to_string(player.health) + "/" +
+    buffer += "Health: " + std::to_string(player.health) + "/" +
               std::to_string(player.maxHealth);
 
     buffer += "  Energy: " + std::to_string(player.energy) + "/" +
@@ -121,7 +121,7 @@ std::string Renderer::getInterface(const WorldView& view, BacklightMode mode) {
 
     buffer += "LEVEL " + std::to_string(player.level) + " - " +
               std::to_string(player.experience) + "/" +
-              std::to_string(player.experienceToNextLevel) + '\n';
+              std::to_string(player.experienceToNextLevel) + "  ";
 
     buffer += "Items: Health " + std::to_string(player.healthItems) +
               "  Energy " + std::to_string(player.energyItems) +
@@ -133,6 +133,12 @@ std::string Renderer::getInterface(const WorldView& view, BacklightMode mode) {
 
 void Renderer::setControlsHint(const std::string& hint) {
     controlsHint_ = hint;
+}
+
+std::string Renderer::getLevelProgress(const WorldView& view) const {
+    std::string count = endlessLevelsText;
+    if (view.levelCount > 0) count = std::to_string(view.levelCount);
+    return levelProgressText + std::to_string(view.levelNumber) + "/" + count;
 }
 
 std::string Renderer::getStatusStat(const PlayerView& player) {

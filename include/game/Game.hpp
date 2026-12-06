@@ -1,10 +1,11 @@
 #pragma once
 
 #include <optional>
+#include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "game/menu/AbilityMenu.hpp"
-#include "game/levels/PresetLevelGenerator.hpp"
 #include "game/view/WorldViewBuilder.hpp"
 #include "game/world/World.hpp"
 #include "terminal/Input.hpp"
@@ -17,21 +18,39 @@ const std::string controlsLoadErrorText =
     ": файл отсутствует или содержит ошибки.\n"
     "Используется стандартное управление.\n"
     "Нажмите любую клавишу, чтобы продолжить.\n";
-const std::string levelCompletedText = "\nУровень пройден!\n";
 const std::string playerDefeatedText = "\nИгрок погиб.\n";
+const std::string gameCompletedText = "\nВсе уровни пройдены!\n";
+const std::string invalidLevelCountText = "Level count cannot be negative";
+const std::string presetModeName = "preset";
+const std::string randomModeName = "random";
+const std::string endlessModeName = "endless";
+const std::string gameUsageText = "Usage: ./build/game [preset|random|endless]";
+constexpr int initialWorldHeight = 30;
+constexpr int initialWorldWidth = 30;
+constexpr int randomLevelCount = 3;
 
+template <class LevelGenerator, int LevelCount>
 class Game {
    private:
     Terminal terminal_;
     Renderer renderer_;
     Input input_;
-    World world_;
+    int height_;
+    int width_;
+    int currentLevel_ = 1;
+    std::unique_ptr<World> world_;
+    LevelGenerator levelGenerator_;
     WorldViewBuilder viewBuilder_;
 
     AbilityMenu abilityMenu_;
     BacklightMode backlitingMode_ = BacklightMode::Default;
 
     void loadControls();
+    void createLevel();
+    bool playLevel();
+    bool movePlayer(Command command);
+    bool isLastLevel() const;
+    WorldView buildView() const;
     std::string renderWorld();
     void showLevelResult(LevelResult result);
     void drawTargetSelection(const WorldView& view, const Point& center,
@@ -60,3 +79,5 @@ class Game {
 
     void handleGameEvents();
 };
+
+#include "game/Game.tpp"

@@ -8,8 +8,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(game
     src/main.cpp
 
-    src/game/Game.cpp
     src/game/levels/PresetLevelGenerator.cpp
+    src/game/levels/RandomLevelGenerator.cpp
+    src/game/levels/CellStatusGenerator.cpp
     src/game/view/WorldViewBuilder.cpp
     src/game/items/Item.cpp
     src/game/items/HealthItem.cpp

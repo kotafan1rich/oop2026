@@ -6,6 +6,9 @@
 
 #include "view/WorldView.hpp"
 
+const std::string levelProgressText = "STAGE ";
+const std::string endlessLevelsText = "endless";
+
 struct RenderIcons {
     char floor = ' ';
     char wall = '#';
@@ -58,6 +61,7 @@ class Renderer {
     std::string controlsHint_;
 
     bool isInsideCircle(int x, int y, int centerX, int centerY, int radius) const;
+    std::string getLevelProgress(const WorldView& view) const;
 
    public:
     Renderer();

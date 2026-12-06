@@ -14,6 +14,8 @@ enum class AbilityType { Splash, RangedAttack, Heal, Teleport };
 
 class Ability {
    public:
+    virtual ~Ability() = default;
+
     virtual bool use(Robot& owner, World& world,
                      std::optional<Point> target) = 0;
 

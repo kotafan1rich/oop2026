@@ -1,22 +1,13 @@
 #include "game/levels/PresetLevelGenerator.hpp"
 
-#include <algorithm>
-#include <array>
-
-#include "game/statuses/Burning.hpp"
-#include "game/statuses/Slowdown.hpp"
-
-PresetLevelGenerator::PresetLevelGenerator()
-    : generator_(std::random_device{}()) {}
-
-void PresetLevelGenerator::generate(World& world) {
+Point PresetLevelGenerator::generate(World& world, int level) {
     createBorders(world);
     createWalls(world);
     createSwamps(world);
-    createCellStatuses(world);
-    createPlayer(world);
-    createRobots(world);
-    createFactory(world);
+    createRobots(world, level);
+    createFactory(world, level);
+    statusGenerator_.generate(world, level);
+    return initialPlayerPosition;
 }
 
 void PresetLevelGenerator::makeObstacle(World& world, int x, int y) {
@@ -145,62 +136,36 @@ void PresetLevelGenerator::createRightSwamp(World& world) {
     }
 }
 
-void PresetLevelGenerator::createCellStatuses(World& world) {
-    for (int y = 0; y < world.getHeight(); y++) {
-        for (int x = 0; x < world.getWidth(); x++) {
-            Cell& cell = world.getCell(Point(x, y));
-            if (cell.isWalkable()) fillCellStatuses(cell);
-        }
-    }
-}
-
-void PresetLevelGenerator::fillCellStatuses(Cell& cell) {
-    std::discrete_distribution<int> statusCount(
-        {noCellStatusWeight, oneCellStatusWeight, twoCellStatusesWeight});
-    int count = statusCount(generator_);
-    if (count == 0) return;
-
-    std::uniform_int_distribution<std::size_t> itemChoice(
-        0, availableItemTypes.size() - 1);
-    std::array<StatusConfig, 5> statuses = {{
-        {StatusType::Slowdown, defaultSlowdownDuration, 0},
-        {StatusType::Overload, 0, 0},
-        {StatusType::Burning, cellBurningDuration, defaultBurningDamage},
-        {StatusType::Shield, 0, cellShieldAmount},
-        {StatusType::ItemPickup, 0,
-         static_cast<int>(availableItemTypes[itemChoice(generator_)])},
-    }};
-    std::shuffle(statuses.begin(), statuses.end(), generator_);
-    for (int i = 0; i < count; i++) cell.addStatus(statuses[i]);
-}
-
-void PresetLevelGenerator::createPlayer(World& world) {
-    auto player = std::make_unique<Player>();
-    player->setPosition(initialPlayerPosition);
-    player->setAttack(initialPlayerAttack);
-    world.addPlayer(std::move(player));
-}
-
-void PresetLevelGenerator::createRobots(World& world) {
+void PresetLevelGenerator::createRobots(World& world, int level) {
     for (const Point& point : initialEnemyPositions) {
-        createRobot(world, point, Team::Enemy);
+        createRobot(world, point, Team::Enemy, level);
     }
     for (const Point& point : initialFriendlyPositions) {
-        createRobot(world, point, Team::Friend);
+        createRobot(world, point, Team::Friend, defaultLevel);
     }
 }
 
 void PresetLevelGenerator::createRobot(World& world, const Point& point,
-                                        Team team) {
+                                        Team team, int level) {
     auto robot = std::make_unique<Robot>();
     robot->setPosition(point);
     robot->setTeam(team);
+    robot->setLevel(level);
+    int upgrades = level - 1;
+    robot->setAttack(defaultAttack + upgrades * attackPerLevel);
+    robot->setMaxHealth(maxHealth + upgrades * healthPerLevel);
+    robot->setHealth(robot->getMaxHealth());
+    robot->setMaxEnergy(defaultMaxEnergy + upgrades * energyPerLevel);
+    robot->setEnergy(robot->getMaxEnergy());
     world.addRobot(std::move(robot));
 }
 
-void PresetLevelGenerator::createFactory(World& world) {
+void PresetLevelGenerator::createFactory(World& world, int level) {
     RobotConfig robotConfig;
-    robotConfig.maxHealth = initialFactoryRobotHealth;
+    robotConfig.level = level;
+    robotConfig.maxHealth = initialFactoryRobotHealth + (level - 1) * healthPerLevel;
+    robotConfig.attack += (level - 1) * attackPerLevel;
+    robotConfig.maxEnergy += (level - 1) * energyPerLevel;
     auto factory = std::make_unique<Factory>(robotConfig);
     factory->setSpawnInterval(initialFactorySpawnInterval);
     world.addFactory(std::move(factory), initialFactoryPosition);

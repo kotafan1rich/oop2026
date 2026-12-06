@@ -367,6 +367,11 @@ Player& World::getPlayer() {
     return *player_;
 }
 
+std::unique_ptr<Player> World::takePlayer() {
+    getCell(getPlayer().getPosition()).clearOccupant();
+    return std::move(player_);
+}
+
 const Player& World::getPlayer() const {
     if (!player_) {
         throw std::logic_error("World has no player");

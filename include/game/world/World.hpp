@@ -94,6 +94,7 @@ class World {
     const std::vector<std::unique_ptr<Factory>>& getFactories() const;
 
     void addPlayer(std::unique_ptr<Player> player);
+    std::unique_ptr<Player> takePlayer();
     Player& getPlayer();
     const Player& getPlayer() const;
     bool movePlayer(int dx, int dy);

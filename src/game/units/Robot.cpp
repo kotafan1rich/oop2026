@@ -9,6 +9,12 @@ Robot::Robot(int speed) { setSpeed(speed); }
 
 Robot::~Robot() = default;
 
+void Robot::setLevel(int level) {
+    if (level > 0) level_ = level;
+}
+
+int Robot::getLevel() const { return level_; }
+
 void Robot::setX(int x) { point_.setX(x); }
 
 void Robot::setY(int y) { point_.setY(y); }
@@ -161,6 +167,11 @@ std::optional<std::reference_wrapper<Status>> Robot::getStatus(
 void Robot::clearExpiredStatuses() {
     std::erase_if(statuses_,
                   [](const auto& status) { return status->isExpire(); });
+}
+
+void Robot::clearStatuses() {
+    statuses_.clear();
+    pendingStatuses_.clear();
 }
 
 int Robot::getX() const { return point_.getX(); }

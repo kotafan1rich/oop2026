@@ -43,6 +43,8 @@ struct PlayerView {
 struct WorldView {
     int width = 0;
     int height = 0;
+    int levelNumber = 1;
+    int levelCount = 1;
     std::vector<CellView> cells;
     std::vector<RobotView> robots;
     PlayerView player;
