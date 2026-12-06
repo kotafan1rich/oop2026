@@ -5,6 +5,7 @@
 #include <queue>
 #include <vector>
 
+#include "game/levels/LevelResult.hpp"
 #include "game/navigation/PathFinder.hpp"
 #include "game/units/Player.hpp"
 #include "game/units/Robot.hpp"
@@ -15,11 +16,6 @@ constexpr int maxHeight = 100;
 constexpr int maxWidth = 100;
 constexpr int minHeight = 5;
 constexpr int minWidth = 5;
-constexpr double noCellStatusWeight = 85;
-constexpr double oneCellStatusWeight = 12;
-constexpr double twoCellStatusesWeight = 3;
-constexpr int cellBurningDuration = 3;
-constexpr int cellShieldAmount = 20;
 
 enum class MoveResult {
     Blocked,
@@ -54,8 +50,9 @@ class World {
 
     PathFinder pathFinder_;
 
-    void initDefaultLevel();
-    void generateCellStatuses();
+    void updateRobots();
+    void removeDeadRobots();
+    void updateFactories();
 
     bool moveRobotUsingSpeed(
         Robot& robot,
@@ -109,5 +106,6 @@ class World {
 
     void grantExp(Robot& owner, int amount);
 
-    bool endTurn();
+    LevelResult getLevelResult() const;
+    LevelResult endTurn();
 };

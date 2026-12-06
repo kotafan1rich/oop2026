@@ -1,7 +1,6 @@
 #include "game/world/World.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <exception>
 #include <queue>
@@ -15,152 +14,12 @@
 #include "game/units/Robot.hpp"
 #include "game/world/Cell.hpp"
 
-void World::initDefaultLevel() {
-    if (width_ >= 12 && height_ >= 12) {
-        const int leftWall = width_ / 3;
-        const int rightWall = width_ * 2 / 3;
-        const int middleRow = height_ / 2;
-        const int topPassage = height_ / 4;
-        const int bottomPassage = height_ * 3 / 4;
-        const int leftPassage = width_ / 4;
-        const int rightPassage = width_ * 3 / 4;
-
-        auto makeObstacle = [this](int x, int y) {
-            Cell& cell = field_[y][x];
-            cell.setMovementCost(impassableMovementCost);
-            cell.setTerrainType(TerrainType::Wall);
-        };
-
-        for (int y = 2; y < height_ - 2; ++y) {
-            if (y != topPassage && y != topPassage + 1 && y != middleRow &&
-                y != bottomPassage) {
-                makeObstacle(leftWall, y);
-            }
-
-            if (y != topPassage && y != middleRow && y != bottomPassage - 1 &&
-                y != bottomPassage) {
-                makeObstacle(rightWall, y);
-            }
-        }
-
-        for (int x = 2; x < width_ - 2; ++x) {
-            if (x != leftPassage && x != leftPassage + 1 && x != leftWall &&
-                x != width_ / 2 && x != rightWall && x != rightPassage &&
-                x != rightPassage + 1) {
-                makeObstacle(x, middleRow);
-            }
-        }
-
-        const int upperRow = height_ / 4;
-        for (int x = leftWall + 3; x < rightWall - 2; ++x) {
-            if (x != width_ / 2) {
-                makeObstacle(x, upperRow);
-            }
-        }
-
-        const int lowerRow = height_ * 3 / 4;
-        for (int x = leftWall + 2; x < rightWall - 2; ++x) {
-            if (x != width_ / 2 && x != width_ / 2 + 1) {
-                makeObstacle(x, lowerRow);
-            }
-        }
-
-        auto makeSwamp = [this](int x, int y) {
-            Cell& cell = field_[y][x];
-            if (cell.isWalkable()) {
-                cell.setMovementCost(swampMovementCost);
-                cell.setTerrainType(TerrainType::Swamp);
-            }
-        };
-
-        for (int y = topPassage + 2; y < middleRow - 1; ++y) {
-            for (int x = 2; x < leftWall - 1; ++x) {
-                if ((x + y) % 3 != 0) {
-                    makeSwamp(x, y);
-                }
-            }
-        }
-
-        for (int y = middleRow + 2; y < bottomPassage - 1; ++y) {
-            for (int x = leftWall + 2; x < rightWall - 2; ++x) {
-                if ((x + 2 * y) % 4 != 0) {
-                    makeSwamp(x, y);
-                }
-            }
-        }
-
-        for (int y = 2; y < topPassage - 1; ++y) {
-            for (int x = rightWall + 2; x < width_ - 2; ++x) {
-                if ((2 * x + y) % 3 != 0) {
-                    makeSwamp(x, y);
-                }
-            }
-        }
-    }
-}
-
-void World::generateCellStatuses() {
-    std::discrete_distribution<int> statusCount(
-        {noCellStatusWeight, oneCellStatusWeight, twoCellStatusesWeight});
-    std::uniform_int_distribution<std::size_t> itemChoice(
-        0, availableItemTypes.size() - 1);
-
-    for (auto& row : field_) {
-        for (auto& cell : row) {
-            if (!cell.isWalkable()) {
-                continue;
-            }
-
-            int count = statusCount(generator_);
-            if (count == 0) {
-                continue;
-            }
-
-            std::array<StatusConfig, 5> statuses = {{
-                {StatusType::Slowdown, defaultSlowdownDuration, 0},
-                {StatusType::Overload, 0, 0},
-                {StatusType::Burning, cellBurningDuration,
-                 defaultBurningDamage},
-                {StatusType::Shield, 0, cellShieldAmount},
-                {StatusType::ItemPickup, 0,
-                 static_cast<int>(availableItemTypes[itemChoice(generator_)])},
-            }};
-            std::shuffle(statuses.begin(), statuses.end(), generator_);
-            for (int i = 0; i < count; ++i) {
-                cell.addStatus(statuses[i]);
-            }
-        }
-    }
-}
-
 World::World(int height, int width) : pathFinder_(*this) {
     generator_ = std::mt19937(std::random_device{}());
-
-    height = std::min(maxHeight, height);
-    height_ = std::max(minHeight, height);
-
-    width = std::min(maxWidth, width);
-    width_ = std::max(minWidth, width);
-
+    height_ = std::clamp(height, minHeight, maxHeight);
+    width_ = std::clamp(width, minWidth, maxWidth);
     field_ = std::vector<std::vector<Cell>>(
-        height_, std::vector<Cell>(width_, Cell(true)));
-
-    for (int x = 0; x < width_; ++x) {
-        field_[0][x].setMovementCost(impassableMovementCost);
-        field_[0][x].setTerrainType(TerrainType::Wall);
-        field_[height_ - 1][x].setMovementCost(impassableMovementCost);
-        field_[height_ - 1][x].setTerrainType(TerrainType::Wall);
-    }
-
-    for (int y = 0; y < height_; ++y) {
-        field_[y][0].setMovementCost(impassableMovementCost);
-        field_[y][0].setTerrainType(TerrainType::Wall);
-        field_[y][width_ - 1].setMovementCost(impassableMovementCost);
-        field_[y][width_ - 1].setTerrainType(TerrainType::Wall);
-    }
-
-    initDefaultLevel();
-    generateCellStatuses();
+        height_, std::vector<Cell>(width_, Cell(defaultMovementCost)));
 }
 
 World::~World() {}
@@ -561,43 +420,54 @@ void World::grantExp(Robot& owner, int amount) {
     }
 }
 
-bool World::endTurn() {
+void World::updateRobots() {
     for (auto& robot : robots_) {
-        if (robot) {
-            robot->onTurnEnd();
+        if (robot) robot->onTurnEnd();
+    }
+    removeDeadRobots();
+}
+
+void World::removeDeadRobots() {
+    auto robot = robots_.begin();
+    while (robot != robots_.end()) {
+        if (*robot && (*robot)->isDead()) {
+            getCell((*robot)->getPosition()).clearOccupant();
+            robot = robots_.erase(robot);
+        } else {
+            ++robot;
         }
     }
-    std::erase_if(robots_, [this](const auto& robot) {
-        if (robot && robot->isDead()) {
-            getCell(robot->getPosition()).clearOccupant();
-            return true;
-        }
-        return false;
-    });
+}
 
+void World::updateFactories() {
     for (auto& factory : factories_) {
-        if (factory) {
-            Point spawnPoint(factory->getX() - 1, factory->getY());
-            if (isInside(spawnPoint) && !getCell(spawnPoint).isTaken()) {
-                auto newRobot = factory->spawn(generator_);
-                if (newRobot) {
-                    newRobot->setPosition(spawnPoint);
-                    addRobot(std::move(newRobot));
-                }
+        if (!factory) continue;
+
+        Point spawnPoint(factory->getX() - 1, factory->getY());
+        if (isInside(spawnPoint) && !getCell(spawnPoint).isTaken()) {
+            auto robot = factory->spawn(generator_);
+            if (robot) {
+                robot->setPosition(spawnPoint);
+                addRobot(std::move(robot));
             }
         }
         factory->onTurnEnd();
     }
+}
 
-    if (player_) {
-        player_->onTurnEnd();
+LevelResult World::getLevelResult() const {
+    if (getPlayer().isDead()) return LevelResult::Defeat;
+    for (const auto& robot : robots_) {
+        if (robot && !robot->isDead() && robot->getTeam() == Team::Enemy) {
+            return LevelResult::InProgress;
+        }
     }
-    const bool hasEnemies =
-        std::any_of(robots_.begin(), robots_.end(), [](const auto& robot) {
-            return robot && !robot->isDead() && robot->getTeam() == Team::Enemy;
-        });
-    if (!hasEnemies || getPlayer().isDead()) {
-        return true;
-    }
-    return false;
+    return LevelResult::Completed;
+}
+
+LevelResult World::endTurn() {
+    updateRobots();
+    updateFactories();
+    if (player_) player_->onTurnEnd();
+    return getLevelResult();
 }

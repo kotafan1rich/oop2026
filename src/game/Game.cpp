@@ -5,8 +5,6 @@
 #include "game/abilities/Splash.hpp"
 #include "game/abilities/Teleport.hpp"
 #include "game/units/Player.hpp"
-#include "game/units/Robot.hpp"
-#include "game/world/Factory.hpp"
 #include "game/world/World.hpp"
 #include "terminal/Renderer.hpp"
 
@@ -16,78 +14,53 @@ Game::Game(int height, int width)
       input_(terminal_),
       world_(height, width),
       abilityMenu_(terminal_, input_) {
-    auto player = std::make_unique<Player>();
-    auto robot1 = std::make_unique<Robot>();
-    auto robot2 = std::make_unique<Robot>();
-    auto friendlyRobot1 = std::make_unique<Robot>();
-    auto friendlyRobot2 = std::make_unique<Robot>();
-    auto friendlyRobot3 = std::make_unique<Robot>();
-
-    Point playerPoint = Point(1, 1);
-    player->setPosition(playerPoint);
-    player->setAttack(20);
-
-    Point robotPoint1 = Point(16, 16);
-    robot1->setPosition(robotPoint1);
-
-    Point robotPoint2 = Point(11, 16);
-    robot2->setPosition(robotPoint2);
-
-    friendlyRobot1->setTeam(Team::Friend);
-    friendlyRobot1->setPosition(Point(3, 1));
-
-    friendlyRobot2->setTeam(Team::Friend);
-    friendlyRobot2->setPosition(Point(15, 10));
-
-    friendlyRobot3->setTeam(Team::Friend);
-    friendlyRobot3->setPosition(Point(24, 24));
-
-    world_.addPlayer(std::move(player));
-    world_.addRobot(std::move(robot1));
-    world_.addRobot(std::move(robot2));
-    world_.addRobot(std::move(friendlyRobot1));
-    world_.addRobot(std::move(friendlyRobot2));
-    world_.addRobot(std::move(friendlyRobot3));
-
-    RobotConfig factoryRobot;
-    factoryRobot.maxHealth = 70;
-
-    auto factory = std::make_unique<Factory>(factoryRobot);
-    factory->setSpawnInterval(20);
-
-    world_.addFactory(std::move(factory), Point(27, 27));
+    PresetLevelGenerator generator;
+    generator.generate(world_);
 }
 
 Game::~Game() {}
 
-void Game::Run() {
+void Game::loadControls() {
     if (!input_.loadBindings(controlsConfigPath)) {
         terminal_.draw(controlsLoadErrorText);
         terminal_.readChar();
     }
     renderer_.setControlsHint(input_.getControlsHint());
+}
+
+std::string Game::renderWorld() {
+    world_.markSeen();
+    WorldView view = viewBuilder_.build(world_);
+    renderer_.drawWorld(view, backlitingMode_);
+    return renderer_.renderWorld(view, backlitingMode_);
+}
+
+void Game::showLevelResult(LevelResult result) {
+    if (result == LevelResult::Completed) {
+        terminal_.draw(renderWorld() + levelCompletedText);
+    } else if (result == LevelResult::Defeat) {
+        terminal_.draw(renderWorld() + playerDefeatedText);
+    }
+}
+
+void Game::Run() {
+    loadControls();
     chooseAbility();
-
-    while (true) {
-        world_.markSeen();
-        WorldView view = viewBuilder_.build(world_);
-        renderer_.drawWorld(view, backlitingMode_);
-        terminal_.draw(renderer_.renderWorld(view, backlitingMode_));
-
+    LevelResult result = world_.getLevelResult();
+    while (result == LevelResult::InProgress) {
+        terminal_.draw(renderWorld());
         Command command = input_.getCommand();
-        if (command == Command::Quit) break;
+        if (command == Command::Quit) return;
 
-        if (processCommand(command)) {
+        bool turnEnded = processCommand(command);
+        result = world_.getLevelResult();
+        if (result != LevelResult::InProgress) break;
+        if (turnEnded) {
             world_.moveBots();
-
-            if (world_.endTurn()) {
-                view = viewBuilder_.build(world_);
-                renderer_.drawWorld(view, backlitingMode_);
-                terminal_.draw(renderer_.renderWorld(view, backlitingMode_));
-                break;
-            }
+            result = world_.endTurn();
         }
     }
+    showLevelResult(result);
 }
 
 bool Game::processCommand(const Command& command) {
