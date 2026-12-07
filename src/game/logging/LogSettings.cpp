@@ -7,12 +7,18 @@ bool LogSettings::load() {
     *this = LogSettings{};
     try {
         std::ifstream file(logConfigPath);
-        if (!file.is_open()) return false;
+        if (!file.is_open()) {
+            return false;
+        }
+
         nlohmann::json data = nlohmann::json::parse(file);
         if (file.bad() || !data.at(programInfoField).is_boolean() ||
             !data.at(gameInfoField).is_boolean() ||
             !data.at(programErrorField).is_boolean() ||
-            !data.at(gameErrorField).is_boolean()) return false;
+            !data.at(gameErrorField).is_boolean()) {
+            return false;
+        }
+
         programInfo = data.at(programInfoField).get<bool>();
         gameInfo = data.at(gameInfoField).get<bool>();
         programError = data.at(programErrorField).get<bool>();
@@ -23,12 +29,17 @@ bool LogSettings::load() {
     }
 }
 
-bool LogSettings::isEnabled(LogCategory category) const {
+bool LogSettings::isEnabled(LogLevel category) const {
     switch (category) {
-        case LogCategory::ProgramInfo: return programInfo;
-        case LogCategory::GameInfo: return gameInfo;
-        case LogCategory::ProgramError: return programError;
-        case LogCategory::GameError: return gameError;
+        case LogLevel::ProgramInfo:
+            return programInfo;
+        case LogLevel::GameInfo:
+            return gameInfo;
+        case LogLevel::ProgramError:
+            return programError;
+        case LogLevel::GameError:
+            return gameError;
     }
+
     return false;
 }

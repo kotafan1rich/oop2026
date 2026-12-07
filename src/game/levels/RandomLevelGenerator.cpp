@@ -1,16 +1,17 @@
 #include "game/levels/RandomLevelGenerator.hpp"
-#include "game/RandomState.hpp"
 
 #include <algorithm>
 #include <limits>
 #include <sstream>
 #include <stdexcept>
 
+#include "game/RandomState.hpp"
 #include "game/abilities/Heal.hpp"
 #include "game/abilities/Teleport.hpp"
 
 RandomLevelGenerator::RandomLevelGenerator()
-    : generator_(std::random_device{}()) {}
+    : generator_(std::random_device{}()) {
+}
 
 LevelGeneratorState RandomLevelGenerator::getState() const {
     std::ostringstream state;
@@ -41,6 +42,7 @@ void RandomLevelGenerator::createTerrain(World& world) {
             bool border = x == 0 || y == 0 || x == world.getWidth() - 1 ||
                           y == world.getHeight() - 1;
             int terrain = choice(generator_);
+
             if (border || terrain < randomWallPercent) {
                 cell.setTerrainType(TerrainType::Wall);
                 cell.setMovementCost(impassableMovementCost);
@@ -63,6 +65,7 @@ void RandomLevelGenerator::createPaths(World& world) {
         makeFloor(world, x, 1);
         makeFloor(world, x, world.getHeight() - 2);
     }
+
     for (int y = 1; y < world.getHeight() - 1; y++) {
         makeFloor(world, 1, y);
     }
@@ -86,6 +89,7 @@ void RandomLevelGenerator::createFactory(World& world, int level) {
             makeFloor(world, dx, dy);
         }
     }
+
     auto factory = std::make_unique<Factory>(getEnemyConfig(level));
     world.addFactory(std::move(factory), Point(x, y));
 }
@@ -101,11 +105,13 @@ std::vector<Point> RandomLevelGenerator::getSpawnPoints(const World& world) {
             const Cell& cell = world.getCell(point);
             int distance = distances[y * world.getWidth() + x];
             if (point != initialPlayerPosition && cell.isWalkable() &&
-                !cell.isTaken() && distance != std::numeric_limits<int>::max()) {
+                !cell.isTaken() &&
+                distance != std::numeric_limits<int>::max()) {
                 points.push_back(point);
             }
         }
     }
+
     std::shuffle(points.begin(), points.end(), generator_);
     return points;
 }
@@ -115,6 +121,7 @@ void RandomLevelGenerator::createRobots(World& world, int level) {
     if (points.size() < randomEnemyCount) {
         throw std::logic_error(notEnoughSpawnCellsText);
     }
+
     for (int i = 0; i < randomEnemyCount; i++) {
         createRobot(world, points[i], level);
     }
@@ -137,5 +144,6 @@ void RandomLevelGenerator::createRobot(World& world, const Point& point,
     } else {
         robot->addAbility(std::make_unique<Teleport>());
     }
+
     world.addRobot(std::move(robot));
 }

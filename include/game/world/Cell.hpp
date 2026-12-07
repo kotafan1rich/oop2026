@@ -9,7 +9,11 @@ constexpr int defaultMovementCost = 1;
 constexpr int swampMovementCost = 2;
 constexpr int impassableMovementCost = 0;
 
-enum class TerrainType { Floor, Wall, Swamp };
+enum class TerrainType {
+    Floor,
+    Wall,
+    Swamp
+};
 
 enum class OccupantType {
     Empty,

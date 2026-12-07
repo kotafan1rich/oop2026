@@ -38,10 +38,11 @@ std::vector<CellView> WorldViewBuilder::buildCells(const World& world) const {
     for (int y = 0; y < world.getHeight(); y++) {
         for (int x = 0; x < world.getWidth(); x++) {
             Point point(x, y);
-            cells.push_back(buildCell(world.getCell(point),
-                                      player.isInRadius(point)));
+            cells.push_back(
+                buildCell(world.getCell(point), player.isInRadius(point)));
         }
     }
+
     return cells;
 }
 
@@ -49,7 +50,9 @@ std::vector<RobotView> WorldViewBuilder::buildRobots(const World& world) const {
     std::vector<RobotView> robots;
     const Player& player = world.getPlayer();
     for (const auto& robot : world.getRobots()) {
-        if (!robot || !player.isInRadius(robot->getPosition())) continue;
+        if (!robot || !player.isInRadius(robot->getPosition())) {
+            continue;
+        }
 
         RobotView view;
         view.x = robot->getX();
@@ -59,6 +62,7 @@ std::vector<RobotView> WorldViewBuilder::buildRobots(const World& world) const {
         view.sameTeam = robot->getTeam() == player.getTeam();
         robots.push_back(view);
     }
+
     return robots;
 }
 
@@ -81,10 +85,13 @@ PlayerView WorldViewBuilder::buildPlayer(const Player& player) const {
     return view;
 }
 
-std::vector<ViewStatus> WorldViewBuilder::buildStatuses(const Player& player) const {
+std::vector<ViewStatus> WorldViewBuilder::buildStatuses(
+    const Player& player) const {
     std::vector<ViewStatus> statuses;
     for (const auto& status : player.getAllStatuses()) {
-        if (status->isExpire()) continue;
+        if (status->isExpire()) {
+            continue;
+        }
 
         switch (status->getType()) {
             case StatusType::Slowdown:
@@ -106,5 +113,6 @@ std::vector<ViewStatus> WorldViewBuilder::buildStatuses(const Player& player) co
                 break;
         }
     }
+
     return statuses;
 }

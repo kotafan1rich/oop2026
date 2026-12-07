@@ -7,9 +7,10 @@ const std::string programInfoField = "program_info";
 const std::string gameInfoField = "game_info";
 const std::string programErrorField = "program_error";
 const std::string gameErrorField = "game_error";
-const std::string logConfigErrorText = "Ошибка настроек логирования: запись отключена";
+const std::string logConfigErrorText =
+    "Ошибка настроек логирования: запись отключена";
 
-enum class LogCategory {
+enum class LogLevel {
     ProgramInfo,
     GameInfo,
     ProgramError,
@@ -23,5 +24,5 @@ struct LogSettings {
     bool gameError = false;
 
     bool load();
-    bool isEnabled(LogCategory category) const;
+    bool isEnabled(LogLevel category) const;
 };

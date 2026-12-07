@@ -11,7 +11,8 @@
 constexpr int randomWallPercent = 15;
 constexpr int randomSwampPercent = 20;
 constexpr int randomEnemyCount = 2;
-const std::string notEnoughSpawnCellsText = "Not enough reachable cells for enemies";
+const std::string notEnoughSpawnCellsText =
+    "Not enough reachable cells for enemies";
 
 class RandomLevelGenerator {
    private:

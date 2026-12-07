@@ -7,7 +7,8 @@ Player::Player() : Robot(defaultPlayerSpeed) {
     setHealCount(defaultPlayerHeal);
 }
 
-Player::~Player() {}
+Player::~Player() {
+}
 
 void Player::setExperience(int experience) {
     if (experience >= 0) {
@@ -15,7 +16,9 @@ void Player::setExperience(int experience) {
     }
 }
 
-int Player::getExperience() const { return experience_; }
+int Player::getExperience() const {
+    return experience_;
+}
 
 void Player::setVisibiltyRadius(int radius) {
     if (radius > 0) {
@@ -23,7 +26,9 @@ void Player::setVisibiltyRadius(int radius) {
     }
 }
 
-int Player::getVisibiltyRadius() const { return visibiltyRadius_; }
+int Player::getVisibiltyRadius() const {
+    return visibiltyRadius_;
+}
 
 bool Player::isInRadius(const Point& target) const {
     return getPosition().dist(target) <= getVisibiltyRadius();
@@ -44,10 +49,13 @@ int Player::gainExp(int value) {
         setAttack(getBaseAttack() + attackPerLevel);
         setMaxEnergy(getMaxEnergy() + energyPerLevel);
     }
+
     return getLevel() - levelBefore;
 }
 
-int Player::expToNextLevel() const { return getLevel() * experiencePerLevel; }
+int Player::expToNextLevel() const {
+    return getLevel() * experiencePerLevel;
+}
 
 void Player::prepareForLevel() {
     clearStatuses();
@@ -56,7 +64,9 @@ void Player::prepareForLevel() {
 
 void Player::addItem(ItemType type) {
     auto item = createItem(type);
-    if (item) items_.push_back(std::move(item));
+    if (item) {
+        items_.push_back(std::move(item));
+    }
 }
 
 int Player::getItemCount(ItemType type) const {
@@ -69,7 +79,9 @@ bool Player::useItem(ItemType type) {
     auto item = std::find_if(
         items_.begin(), items_.end(),
         [type](const auto& item) { return item->getType() == type; });
-    if (item == items_.end() || !(*item)->use(*this)) return false;
+    if (item == items_.end() || !(*item)->use(*this)) {
+        return false;
+    }
 
     items_.erase(item);
     return true;
@@ -84,4 +96,6 @@ InteractResult Player::interact(Robot& other) {
     return Robot::interact(other);
 }
 
-void Player::onTurnEnd() { Robot::onTurnEnd(); }
+void Player::onTurnEnd() {
+    Robot::onTurnEnd();
+}

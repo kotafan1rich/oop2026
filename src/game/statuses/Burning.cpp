@@ -3,11 +3,16 @@
 #include "game/units/Robot.hpp"
 
 Burning::Burning(int turns, int damage)
-    : remainingTurns_(turns), damage_(damage) {}
+    : remainingTurns_(turns), damage_(damage) {
+}
 
-StatusType Burning::getType() const { return StatusType::Burning; }
+StatusType Burning::getType() const {
+    return StatusType::Burning;
+}
 
-bool Burning::isExpire() const { return remainingTurns_ <= 0; }
+bool Burning::isExpire() const {
+    return remainingTurns_ <= 0;
+}
 
 void Burning::repeat(const Status& status) {
     if (status.getType() == getType()) {
@@ -28,4 +33,5 @@ StatusState Burning::getState() const {
 }
 
 Burning::Burning(const StatusState& state)
-    : remainingTurns_(state.turns), damage_(state.value) {}
+    : remainingTurns_(state.turns), damage_(state.value) {
+}

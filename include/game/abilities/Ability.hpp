@@ -11,7 +11,12 @@ class Robot;
 class World;
 class Status;
 
-enum class AbilityType { Splash, RangedAttack, Heal, Teleport };
+enum class AbilityType {
+    Splash,
+    RangedAttack,
+    Heal,
+    Teleport
+};
 
 struct AbilityState {
     AbilityType type;

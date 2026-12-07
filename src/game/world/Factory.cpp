@@ -7,21 +7,35 @@
 #include "game/units/Robot.hpp"
 
 Factory::Factory(RobotConfig robotConfig, int height, int width)
-    : robotConfig_(robotConfig), height_(height), width_(width) {}
+    : robotConfig_(robotConfig), height_(height), width_(width) {
+}
 
-Factory::~Factory() {}
+Factory::~Factory() {
+}
 
-void Factory::setX(int x) { point_.setX(x); }
+void Factory::setX(int x) {
+    point_.setX(x);
+}
 
-void Factory::setY(int y) { point_.setY(y); }
+void Factory::setY(int y) {
+    point_.setY(y);
+}
 
-int Factory::getX() const { return point_.getX(); }
+int Factory::getX() const {
+    return point_.getX();
+}
 
-int Factory::getY() const { return point_.getY(); }
+int Factory::getY() const {
+    return point_.getY();
+}
 
-Point& Factory::getPosition() { return point_; }
+Point& Factory::getPosition() {
+    return point_;
+}
 
-const Point& Factory::getPosition() const { return point_; }
+const Point& Factory::getPosition() const {
+    return point_;
+}
 
 void Factory::setPosition(const Point& point) {
     setX(point.getX());
@@ -34,19 +48,31 @@ void Factory::setSpawnInterval(int interval) {
     }
 }
 
-int Factory::getSpawnInterval() const { return spawnInterval_; }
-
-int Factory::getHeight() const { return height_; }
-
-int Factory::getWidth() const { return width_; }
-
-int Factory::getStepCounter() const { return stepCounter_; }
-
-void Factory::setStepCounter(int counter) {
-    if (counter >= 0 && counter < spawnInterval_) stepCounter_ = counter;
+int Factory::getSpawnInterval() const {
+    return spawnInterval_;
 }
 
-const RobotConfig& Factory::getRobotConfig() const { return robotConfig_; }
+int Factory::getHeight() const {
+    return height_;
+}
+
+int Factory::getWidth() const {
+    return width_;
+}
+
+int Factory::getStepCounter() const {
+    return stepCounter_;
+}
+
+void Factory::setStepCounter(int counter) {
+    if (counter >= 0 && counter < spawnInterval_) {
+        stepCounter_ = counter;
+    }
+}
+
+const RobotConfig& Factory::getRobotConfig() const {
+    return robotConfig_;
+}
 
 AbilityType Factory::getRandomAbility(std::mt19937& generator) {
     std::uniform_int_distribution<int> choice(0, 1);

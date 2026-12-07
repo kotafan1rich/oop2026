@@ -13,5 +13,6 @@ std::unique_ptr<Item> createItem(ItemType type) {
         case ItemType::Attack:
             return std::make_unique<AttackItem>();
     }
+
     return nullptr;
 }

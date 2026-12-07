@@ -29,15 +29,22 @@ bool Teleport::use(Robot& owner, World& world, std::optional<Point> target) {
     if (result == MoveResult::Blocked) {
         return false;
     }
+
     owner.expendEnergy(cost_);
     return true;
 }
 
-int Teleport::range() const { return range_; }
+int Teleport::range() const {
+    return range_;
+}
 
-int Teleport::energyCost() const { return cost_; }
+int Teleport::energyCost() const {
+    return cost_;
+}
 
-AbilityType Teleport::getType() const { return AbilityType::Teleport; }
+AbilityType Teleport::getType() const {
+    return AbilityType::Teleport;
+}
 
 void Teleport::upgrade() {
     cost_ = std::max(teleportMinimumCost, cost_ - teleportCostReduction);
@@ -48,4 +55,5 @@ AbilityState Teleport::getState() const {
 }
 
 Teleport::Teleport(const AbilityState& state)
-    : cost_(state.cost), range_(state.range) {}
+    : cost_(state.cost), range_(state.range) {
+}

@@ -3,7 +3,11 @@
 #include <array>
 #include <memory>
 
-enum ItemType : int { Health, Energy, Attack };
+enum ItemType : int {
+    Health,
+    Energy,
+    Attack
+};
 
 inline constexpr std::array availableItemTypes{
     ItemType::Health, ItemType::Energy, ItemType::Attack};

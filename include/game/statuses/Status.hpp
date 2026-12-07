@@ -33,9 +33,22 @@ class Status {
     virtual bool isExpire() const = 0;
     virtual void repeat(const Status& status) = 0;
 
-    virtual bool blocksMovement() const { return false; }
-    virtual bool blockAbilityAttempt() { return false; }
-    virtual int absorbDamage(int damage) { return damage; }
-    virtual int attackBonus() const { return 0; }
-    virtual void onTurnEnd(Robot&) {}
+    virtual bool blocksMovement() const {
+        return false;
+    }
+
+    virtual bool blockAbilityAttempt() {
+        return false;
+    }
+
+    virtual int absorbDamage(int damage) {
+        return damage;
+    }
+
+    virtual int attackBonus() const {
+        return 0;
+    }
+
+    virtual void onTurnEnd(Robot&) {
+    }
 };

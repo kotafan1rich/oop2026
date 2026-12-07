@@ -1,5 +1,4 @@
 #include "game/world/World.hpp"
-#include "game/RandomState.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -7,6 +6,7 @@
 #include <queue>
 #include <sstream>
 
+#include "game/RandomState.hpp"
 #include "game/navigation/PathFinder.hpp"
 #include "game/statuses/Burning.hpp"
 #include "game/statuses/ItemPickup.hpp"
@@ -26,22 +26,29 @@ void World::resize(int height, int width) {
         !events_.empty()) {
         throw std::logic_error(occupiedWorldResizeText);
     }
+
     height_ = std::clamp(height, minHeight, maxHeight);
     width_ = std::clamp(width, minWidth, maxWidth);
     field_ = std::vector<std::vector<Cell>>(
         height_, std::vector<Cell>(width_, Cell(defaultMovementCost)));
 }
 
-World::~World() {}
+World::~World() {
+}
 
-int World::getWidth() const { return width_; }
+int World::getWidth() const {
+    return width_;
+}
 
-int World::getHeight() const { return height_; }
+int World::getHeight() const {
+    return height_;
+}
 
 const Cell& World::getCell(const Point& point) const {
     if (!isInside(point)) {
         throw std::out_of_range("Point is outside");
     }
+
     return field_[point.getY()][point.getX()];
 }
 
@@ -49,6 +56,7 @@ Cell& World::getCell(const Point& point) {
     if (!isInside(point)) {
         throw std::out_of_range("Point is outside");
     }
+
     return field_[point.getY()][point.getX()];
 }
 
@@ -60,12 +68,14 @@ bool World::useAbility(Robot& owner, AbilityType abilityType,
             return true;
         }
     }
+
     const auto& ownerAbilities = owner.getAllAbilities();
     for (auto& ability : ownerAbilities) {
         if (ability->getType() == abilityType) {
             return ability->use(owner, *this, target);
         }
     }
+
     return false;
 }
 
@@ -96,13 +106,18 @@ void World::addStatuses(Robot& target, Cell& cell) {
                     pickup.apply(*player_);
                     pickedUpItem = true;
                 }
+
                 break;
 
             default:
                 break;
         }
     }
-    if (pickedUpItem) cell.removeStatus(StatusType::ItemPickup);
+
+    if (pickedUpItem) {
+        cell.removeStatus(StatusType::ItemPickup);
+    }
+
     cell.removeRandomStatus(generator_);
 }
 
@@ -110,14 +125,19 @@ std::optional<GameEvent> World::popEvent() {
     if (events_.empty()) {
         return std::nullopt;
     }
+
     GameEvent event = events_.front();
     events_.pop();
     return event;
 }
 
-void World::pushEvent(GameEvent event) { events_.push(event); }
+void World::pushEvent(GameEvent event) {
+    events_.push(event);
+}
 
-std::queue<GameEvent> World::getEvents() const { return events_; }
+std::queue<GameEvent> World::getEvents() const {
+    return events_;
+}
 
 std::string World::getRandomState() const {
     std::ostringstream state;
@@ -133,6 +153,7 @@ void World::addRobot(std::unique_ptr<Robot> robot) {
     if (!robot) {
         return;
     }
+
     Cell& cell = getCell(robot->getPosition());
     if (cell.isWalkable() && !cell.isTaken()) {
         cell.setOccupantType(OccupantType::Robot);
@@ -150,6 +171,7 @@ bool World::attackRobots(Robot& owner, Robot& target, int damage) {
         killRobot(target);
         grantExp(owner, 50);
     }
+
     return killed;
 }
 
@@ -198,6 +220,7 @@ MoveResult World::moveRobot(Robot& robot, int dx, int dy) {
             if (result == InteractResult::NotInteracted) {
                 return MoveResult::Blocked;
             }
+
             return MoveResult::Interacted;
         }
     }
@@ -259,6 +282,7 @@ void World::killRobot(Robot& robot) {
     if (&robot == player_.get()) {
         return;
     }
+
     getCell(robot.getPosition()).clearOccupant();
 
     std::erase_if(robots_, [&robot](const std::unique_ptr<Robot>& pointer) {
@@ -270,7 +294,9 @@ const std::vector<std::unique_ptr<Robot>>& World::getRobots() const {
     return robots_;
 }
 
-std::vector<std::unique_ptr<Robot>>& World::getRobots() { return robots_; }
+std::vector<std::unique_ptr<Robot>>& World::getRobots() {
+    return robots_;
+}
 
 std::optional<std::reference_wrapper<Robot>> World::findRobotAt(
     const Point& point) {
@@ -283,6 +309,7 @@ std::optional<std::reference_wrapper<Robot>> World::findRobotAt(
             return std::ref(*robot);
         }
     }
+
     return std::nullopt;
 }
 
@@ -300,6 +327,7 @@ void World::moveBots() {
         if (!robot || robot->isDead()) {
             continue;
         }
+
         if (robot->getTeam() == Team::Friend) {
             continue;
         }
@@ -329,6 +357,7 @@ void World::moveBots() {
                 used = false;
             }
         }
+
         moveRobotUsingSpeed(*robot, [this](const Robot& movingRobot) {
             return pathFinder_.getNextPoint(movingRobot.getPosition());
         });
@@ -354,6 +383,7 @@ void World::addFactory(std::unique_ptr<Factory> factory, const Point& point) {
             }
         }
     }
+
     factory->setPosition(point);
 
     for (int dy = 0; dy < factory->getHeight(); dy++) {
@@ -362,6 +392,7 @@ void World::addFactory(std::unique_ptr<Factory> factory, const Point& point) {
             getCell(cellPoint).setOccupantType(OccupantType::Factory);
         }
     }
+
     factories_.push_back(std::move(factory));
 }
 
@@ -373,12 +404,14 @@ void World::addPlayer(std::unique_ptr<Player> player) {
     if (!player) {
         throw std::logic_error("Player cannot be nullptr");
     }
+
     Cell& cell = getCell(player->getPosition());
     if (cell.isWalkable() && !cell.isTaken()) {
         cell.setOccupantType(OccupantType::Robot);
         player_ = std::move(player);
         return;
     }
+
     throw std::logic_error("Failed to add player");
 }
 
@@ -386,6 +419,7 @@ Player& World::getPlayer() {
     if (!player_) {
         throw std::logic_error("World has no player");
     }
+
     return *player_;
 }
 
@@ -398,6 +432,7 @@ const Player& World::getPlayer() const {
     if (!player_) {
         throw std::logic_error("World has no player");
     }
+
     return *player_;
 }
 
@@ -405,6 +440,7 @@ bool World::movePlayer(int dx, int dy) {
     if (!player_ || player_->isDead()) {
         return false;
     }
+
     Player& player = getPlayer();
     return moveRobotWithSpeed(player, dx, dy);
 }
@@ -449,8 +485,11 @@ void World::grantExp(Robot& owner, int amount) {
 
 void World::updateRobots() {
     for (auto& robot : robots_) {
-        if (robot) robot->onTurnEnd();
+        if (robot) {
+            robot->onTurnEnd();
+        }
     }
+
     removeDeadRobots();
 }
 
@@ -468,7 +507,9 @@ void World::removeDeadRobots() {
 
 void World::updateFactories() {
     for (auto& factory : factories_) {
-        if (!factory) continue;
+        if (!factory) {
+            continue;
+        }
 
         Point spawnPoint(factory->getX() - 1, factory->getY());
         if (isInside(spawnPoint) && !getCell(spawnPoint).isTaken()) {
@@ -478,23 +519,32 @@ void World::updateFactories() {
                 addRobot(std::move(robot));
             }
         }
+
         factory->onTurnEnd();
     }
 }
 
 LevelResult World::getLevelResult() const {
-    if (getPlayer().isDead()) return LevelResult::Defeat;
+    if (getPlayer().isDead()) {
+        return LevelResult::Defeat;
+    }
+
     for (const auto& robot : robots_) {
         if (robot && !robot->isDead() && robot->getTeam() == Team::Enemy) {
             return LevelResult::InProgress;
         }
     }
+
     return LevelResult::Completed;
 }
 
 LevelResult World::endTurn() {
     updateRobots();
     updateFactories();
-    if (player_) player_->onTurnEnd();
+
+    if (player_) {
+        player_->onTurnEnd();
+    }
+
     return getLevelResult();
 }

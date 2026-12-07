@@ -41,22 +41,32 @@ bool Splash::use(Robot& owner, World& world, std::optional<Point> target) {
     return true;
 }
 
-int Splash::energyCost() const { return cost_; }
+int Splash::energyCost() const {
+    return cost_;
+}
 
-int Splash::range() const { return range_; }
+int Splash::range() const {
+    return range_;
+}
 
-AbilityType Splash::getType() const { return AbilityType::Splash; }
+AbilityType Splash::getType() const {
+    return AbilityType::Splash;
+}
 
 std::unique_ptr<Status> Splash::createAppliedStatus() {
     return std::make_unique<Overload>();
 }
 
-void Splash::upgrade() { range_ += splashRangeUpgrade; }
+void Splash::upgrade() {
+    range_ += splashRangeUpgrade;
+}
 
 AbilityState Splash::getState() const {
     return {getType(), cost_, range_, 0, appliedStatusConfig_};
 }
 
 Splash::Splash(const AbilityState& state)
-    : cost_(state.cost), range_(state.range),
-      appliedStatusConfig_(state.appliedStatus.value()) {}
+    : cost_(state.cost),
+      range_(state.range),
+      appliedStatusConfig_(state.appliedStatus.value()) {
+}

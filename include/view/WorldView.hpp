@@ -2,9 +2,19 @@
 
 #include <vector>
 
-enum class ViewTerrain { Floor, Wall, Swamp };
+enum class ViewTerrain {
+    Floor,
+    Wall,
+    Swamp
+};
 
-enum class ViewStatus { Slowdown, Overload, Burning, Shield, AttackBoost };
+enum class ViewStatus {
+    Slowdown,
+    Overload,
+    Burning,
+    Shield,
+    AttackBoost
+};
 
 struct CellView {
     ViewTerrain terrain = ViewTerrain::Floor;

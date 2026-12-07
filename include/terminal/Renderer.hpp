@@ -8,7 +8,8 @@
 
 const std::string levelProgressText = "STAGE ";
 const std::string endlessLevelsText = "endless";
-const std::string visualizationLoadErrorText = "Ошибка визуализации: стандартные настройки";
+const std::string visualizationLoadErrorText =
+    "Ошибка визуализации: стандартные настройки";
 
 enum class Color {
     Default,
@@ -26,10 +27,10 @@ constexpr Color abilityRadiusBackground = Color::Red;
 constexpr Color abilityTargetBackground = Color::Yellow;
 
 const std::vector<std::string> foregroundColorCodes{
-    "", "\033[31m", "\033[32m", "\033[33m", "\033[34m",
+    "",         "\033[31m", "\033[32m", "\033[33m", "\033[34m",
     "\033[30m", "\033[35m", "\033[36m", "\033[37m"};
 const std::vector<std::string> backgroundColorCodes{
-    "", "\033[41m", "\033[42m", "\033[43m", "\033[44m",
+    "",         "\033[41m", "\033[42m", "\033[43m", "\033[44m",
     "\033[40m", "\033[45m", "\033[46m", "\033[47m"};
 const std::string resetColorCode = "\033[0m";
 
@@ -62,7 +63,8 @@ struct RenderStatuses {
     static constexpr std::string_view overload = "\033[30;45m Overload \033[0m";
     static constexpr std::string_view burning = "\033[37;41m Burning \033[0m";
     static constexpr std::string_view shield = "\033[37;44m Shield \033[0m";
-    static constexpr std::string_view attackBoost = "\033[30;42m Attack Boost \033[0m";
+    static constexpr std::string_view attackBoost =
+        "\033[30;42m Attack Boost \033[0m";
 };
 
 struct RenderCell {
@@ -99,7 +101,8 @@ class Renderer {
     std::string controlsHint_;
     std::string message_;
 
-    bool isInsideCircle(int x, int y, int centerX, int centerY, int radius) const;
+    bool isInsideCircle(int x, int y, int centerX, int centerY,
+                        int radius) const;
     std::string getLevelProgress(const WorldView& view) const;
     RenderCell getObjectStyle(BacklightMode mode, RenderObject object) const;
     RenderObject getTerrainObject(const CellView& cell) const;

@@ -29,11 +29,14 @@ const std::string fileFormatErrorText = "Invalid level file format";
 const std::string fileIntegerErrorText = "Invalid integer field: ";
 const std::string fileRowErrorText = "Invalid map row width";
 const std::string fileSymbolErrorText = "Unknown map symbol";
-const std::string filePlayerErrorText = "Level must have exactly one player start";
+const std::string filePlayerErrorText =
+    "Level must have exactly one player start";
 const std::string fileStartErrorText = "Player start is blocked";
-const std::string filePlacementErrorText = "Objects overlap or occupy blocked cells";
+const std::string filePlacementErrorText =
+    "Objects overlap or occupy blocked cells";
 const std::string fileStatusErrorText = "Invalid cell status";
-const std::string fileStatusCellErrorText = "Cell statuses overlap or exceed the limit";
+const std::string fileStatusCellErrorText =
+    "Cell statuses overlap or exceed the limit";
 const std::string fileLevelErrorText = "Requested level is missing from file";
 constexpr int maximumFileLevels = 1000;
 constexpr int maximumCellStatuses = 2;
@@ -56,12 +59,14 @@ class FileLevelGenerator {
     Point readLevels(const nlohmann::json& data, World& world, int level) const;
     Point readLevel(const nlohmann::json& data, World& world, int level) const;
     void readSize(const nlohmann::json& data, World& world) const;
-    std::vector<std::string> readMap(const nlohmann::json& data, World& world) const;
+    std::vector<std::string> readMap(const nlohmann::json& data,
+                                     World& world) const;
     void setTerrain(Cell& cell, char symbol) const;
     Point findPlayer(const std::vector<std::string>& map) const;
     void createEntities(World& world, const std::vector<std::string>& map,
                         int level) const;
-    void createRobot(World& world, const Point& point, char symbol, int level) const;
+    void createRobot(World& world, const Point& point, char symbol,
+                     int level) const;
     void createFactory(World& world, const Point& point, int level) const;
     RobotConfig getRobotConfig(int level) const;
     void readStatuses(const nlohmann::json& data, World& world) const;

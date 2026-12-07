@@ -5,19 +5,29 @@
 
 #include "game/world/Point.hpp"
 
-Robot::Robot(int speed) { setSpeed(speed); }
+Robot::Robot(int speed) {
+    setSpeed(speed);
+}
 
 Robot::~Robot() = default;
 
 void Robot::setLevel(int level) {
-    if (level > 0) level_ = level;
+    if (level > 0) {
+        level_ = level;
+    }
 }
 
-int Robot::getLevel() const { return level_; }
+int Robot::getLevel() const {
+    return level_;
+}
 
-void Robot::setX(int x) { point_.setX(x); }
+void Robot::setX(int x) {
+    point_.setX(x);
+}
 
-void Robot::setY(int y) { point_.setY(y); }
+void Robot::setY(int y) {
+    point_.setY(y);
+}
 
 void Robot::setPosition(const Point& point) {
     setX(point.getX());
@@ -28,7 +38,9 @@ void Robot::setHealth(int health) {
     health_ = std::clamp(health, 0, maxHealth_);
 }
 
-int Robot::getHealth() const { return health_; }
+int Robot::getHealth() const {
+    return health_;
+}
 
 void Robot::setMaxHealth(int maxHealth) {
     if (maxHealth <= 0) {
@@ -39,7 +51,9 @@ void Robot::setMaxHealth(int maxHealth) {
     health_ = std::min(health_, maxHealth_);
 }
 
-int Robot::getMaxHealth() const { return maxHealth_; }
+int Robot::getMaxHealth() const {
+    return maxHealth_;
+}
 
 void Robot::setAttack(int attack) {
     if (attack >= 0) {
@@ -50,12 +64,17 @@ void Robot::setAttack(int attack) {
 int Robot::getAttack() const {
     int attack = attack_;
     for (const auto& status : statuses_) {
-        if (!status->isExpire()) attack += status->attackBonus();
+        if (!status->isExpire()) {
+            attack += status->attackBonus();
+        }
     }
+
     return attack;
 }
 
-int Robot::getBaseAttack() const { return attack_; }
+int Robot::getBaseAttack() const {
+    return attack_;
+}
 
 void Robot::setSpeed(int speed) {
     if (speed > 0) {
@@ -63,13 +82,17 @@ void Robot::setSpeed(int speed) {
     }
 }
 
-int Robot::getSpeed() const { return speed_; }
+int Robot::getSpeed() const {
+    return speed_;
+}
 
 void Robot::setEnergy(int energy) {
     energy_ = std::clamp(energy, 0, maxEnergy_);
 }
 
-int Robot::getEnergy() const { return energy_; }
+int Robot::getEnergy() const {
+    return energy_;
+}
 
 void Robot::setMaxEnergy(int maxEnergy) {
     if (maxEnergy <= 0) {
@@ -80,7 +103,9 @@ void Robot::setMaxEnergy(int maxEnergy) {
     energy_ = std::min(energy_, maxEnergy_);
 }
 
-int Robot::getMaxEnergy() const { return maxEnergy_; }
+int Robot::getMaxEnergy() const {
+    return maxEnergy_;
+}
 
 void Robot::expendEnergy(int value) {
     if (value >= 0) {
@@ -94,7 +119,9 @@ void Robot::restoreEnergy(int value) {
     }
 }
 
-int Robot::gainExp(int value) { return 0; }
+int Robot::gainExp(int value) {
+    return 0;
+}
 
 void Robot::addAbility(std::unique_ptr<Ability> ability) {
     for (auto& a : abilities_) {
@@ -102,6 +129,7 @@ void Robot::addAbility(std::unique_ptr<Ability> ability) {
             return;
         }
     }
+
     abilities_.push_back(std::move(ability));
 }
 
@@ -114,6 +142,7 @@ std::vector<AbilityType> Robot::getAllAbilityTypes() const {
     for (auto& ability : abilities_) {
         result.push_back(ability->getType());
     }
+
     return result;
 }
 
@@ -124,6 +153,7 @@ std::optional<std::reference_wrapper<Ability>> Robot::getAbility(
             return *ability;
         }
     }
+
     return std::nullopt;
 }
 
@@ -133,6 +163,7 @@ bool Robot::upgradeAbility(AbilityType abilityType) {
         abilityOpt->get().upgrade();
         return true;
     }
+
     return false;
 }
 
@@ -143,6 +174,7 @@ void Robot::addStatus(std::unique_ptr<Status> status) {
             return;
         }
     }
+
     statuses_.push_back(std::move(status));
 }
 
@@ -165,6 +197,7 @@ std::optional<std::reference_wrapper<Status>> Robot::getStatus(
             return *currentStatus;
         }
     }
+
     return std::nullopt;
 }
 
@@ -178,13 +211,21 @@ void Robot::clearStatuses() {
     pendingStatuses_.clear();
 }
 
-int Robot::getX() const { return point_.getX(); }
+int Robot::getX() const {
+    return point_.getX();
+}
 
-int Robot::getY() const { return point_.getY(); }
+int Robot::getY() const {
+    return point_.getY();
+}
 
-Point& Robot::getPosition() { return point_; }
+Point& Robot::getPosition() {
+    return point_;
+}
 
-const Point& Robot::getPosition() const { return point_; }
+const Point& Robot::getPosition() const {
+    return point_;
+}
 
 void Robot::move(int dx, int dy) {
     point_.setX(point_.getX() + dx);
@@ -202,11 +243,14 @@ void Robot::onTurnEnd() {
         for (auto& status : pendingStatuses_) {
             addStatus(std::move(status));
         }
+
         pendingStatuses_.clear();
     }
 }
 
-bool Robot::attack(Robot& other) { return other.takeDamage(getAttack()); }
+bool Robot::attack(Robot& other) {
+    return other.takeDamage(getAttack());
+}
 
 bool Robot::attack(Robot& other, int damage) {
     if (damage <= 0) {
@@ -228,6 +272,7 @@ bool Robot::takeDamage(int damage) {
             return true;
         }
     }
+
     return false;
 }
 
@@ -243,12 +288,16 @@ InteractResult Robot::interact(Robot& other) {
         if (killed) {
             return InteractResult::Kill;
         }
+
         return InteractResult::Damaged;
     }
+
     return InteractResult::NotInteracted;
 }
 
-int Robot::getHealCount() const { return healCount_; }
+int Robot::getHealCount() const {
+    return healCount_;
+}
 
 void Robot::setHealCount(int newHeal) {
     if (newHeal > 0) {
@@ -256,8 +305,14 @@ void Robot::setHealCount(int newHeal) {
     }
 }
 
-Team Robot::getTeam() const { return team_; }
+Team Robot::getTeam() const {
+    return team_;
+}
 
-void Robot::setTeam(Team team) { team_ = team; }
+void Robot::setTeam(Team team) {
+    team_ = team;
+}
 
-bool Robot::isDead() const { return health_ <= 0; }
+bool Robot::isDead() const {
+    return health_ <= 0;
+}

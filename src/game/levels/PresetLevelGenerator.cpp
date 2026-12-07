@@ -37,6 +37,7 @@ void PresetLevelGenerator::createBorders(World& world) {
         makeObstacle(world, x, 0);
         makeObstacle(world, x, world.getHeight() - 1);
     }
+
     for (int y = 0; y < world.getHeight(); y++) {
         makeObstacle(world, 0, y);
         makeObstacle(world, world.getWidth() - 1, y);
@@ -45,7 +46,9 @@ void PresetLevelGenerator::createBorders(World& world) {
 
 void PresetLevelGenerator::createWalls(World& world) {
     if (world.getWidth() < presetLayoutMinimumSize ||
-        world.getHeight() < presetLayoutMinimumSize) return;
+        world.getHeight() < presetLayoutMinimumSize) {
+        return;
+    }
 
     createVerticalWalls(world);
     createMiddleWall(world);
@@ -63,6 +66,7 @@ void PresetLevelGenerator::createVerticalWalls(World& world) {
             y != bottomPassage) {
             makeObstacle(world, leftWall, y);
         }
+
         if (y != topPassage && y != middleRow && y != bottomPassage - 1 &&
             y != bottomPassage) {
             makeObstacle(world, rightWall, y);
@@ -93,8 +97,11 @@ void PresetLevelGenerator::createInnerWalls(World& world) {
     int upperRow = world.getHeight() / 4;
     int lowerRow = world.getHeight() * 3 / 4;
     for (int x = leftWall + 3; x < rightWall - 2; x++) {
-        if (x != width / 2) makeObstacle(world, x, upperRow);
+        if (x != width / 2) {
+            makeObstacle(world, x, upperRow);
+        }
     }
+
     for (int x = leftWall + 2; x < rightWall - 2; x++) {
         if (x != width / 2 && x != width / 2 + 1) {
             makeObstacle(world, x, lowerRow);
@@ -104,7 +111,9 @@ void PresetLevelGenerator::createInnerWalls(World& world) {
 
 void PresetLevelGenerator::createSwamps(World& world) {
     if (world.getWidth() < presetLayoutMinimumSize ||
-        world.getHeight() < presetLayoutMinimumSize) return;
+        world.getHeight() < presetLayoutMinimumSize) {
+        return;
+    }
 
     createLeftSwamp(world);
     createMiddleSwamp(world);
@@ -117,7 +126,9 @@ void PresetLevelGenerator::createLeftSwamp(World& world) {
     int leftWall = world.getWidth() / 3;
     for (int y = topPassage + 2; y < middleRow - 1; y++) {
         for (int x = 2; x < leftWall - 1; x++) {
-            if ((x + y) % 3 != 0) makeSwamp(world, x, y);
+            if ((x + y) % 3 != 0) {
+                makeSwamp(world, x, y);
+            }
         }
     }
 }
@@ -129,7 +140,9 @@ void PresetLevelGenerator::createMiddleSwamp(World& world) {
     int rightWall = world.getWidth() * 2 / 3;
     for (int y = middleRow + 2; y < bottomPassage - 1; y++) {
         for (int x = leftWall + 2; x < rightWall - 2; x++) {
-            if ((x + 2 * y) % 4 != 0) makeSwamp(world, x, y);
+            if ((x + 2 * y) % 4 != 0) {
+                makeSwamp(world, x, y);
+            }
         }
     }
 }
@@ -139,7 +152,9 @@ void PresetLevelGenerator::createRightSwamp(World& world) {
     int rightWall = world.getWidth() * 2 / 3;
     for (int y = 2; y < topPassage - 1; y++) {
         for (int x = rightWall + 2; x < world.getWidth() - 2; x++) {
-            if ((2 * x + y) % 3 != 0) makeSwamp(world, x, y);
+            if ((2 * x + y) % 3 != 0) {
+                makeSwamp(world, x, y);
+            }
         }
     }
 }
@@ -148,13 +163,14 @@ void PresetLevelGenerator::createRobots(World& world, int level) {
     for (const Point& point : initialEnemyPositions) {
         createRobot(world, point, Team::Enemy, level);
     }
+
     for (const Point& point : initialFriendlyPositions) {
         createRobot(world, point, Team::Friend, defaultLevel);
     }
 }
 
 void PresetLevelGenerator::createRobot(World& world, const Point& point,
-                                        Team team, int level) {
+                                       Team team, int level) {
     auto robot = std::make_unique<Robot>();
     robot->setPosition(point);
     robot->setTeam(team);
@@ -171,7 +187,8 @@ void PresetLevelGenerator::createRobot(World& world, const Point& point,
 void PresetLevelGenerator::createFactory(World& world, int level) {
     RobotConfig robotConfig;
     robotConfig.level = level;
-    robotConfig.maxHealth = initialFactoryRobotHealth + (level - 1) * healthPerLevel;
+    robotConfig.maxHealth =
+        initialFactoryRobotHealth + (level - 1) * healthPerLevel;
     robotConfig.attack += (level - 1) * attackPerLevel;
     robotConfig.maxEnergy += (level - 1) * energyPerLevel;
     auto factory = std::make_unique<Factory>(robotConfig);

@@ -39,11 +39,17 @@ bool RangedAttack::use(Robot& owner, World& world,
     return true;
 }
 
-int RangedAttack::energyCost() const { return cost_; }
+int RangedAttack::energyCost() const {
+    return cost_;
+}
 
-int RangedAttack::range() const { return range_; }
+int RangedAttack::range() const {
+    return range_;
+}
 
-AbilityType RangedAttack::getType() const { return AbilityType::RangedAttack; }
+AbilityType RangedAttack::getType() const {
+    return AbilityType::RangedAttack;
+}
 
 void RangedAttack::addAppliedStatus(StatusConfig statusConfig) {
     appliedStatusConfig_ = statusConfig;
@@ -54,12 +60,17 @@ std::unique_ptr<Status> RangedAttack::createAppliedStatus() {
                                      appliedStatusConfig_.value);
 }
 
-void RangedAttack::upgrade() { damage_ += rangedDamageUpgrade; }
+void RangedAttack::upgrade() {
+    damage_ += rangedDamageUpgrade;
+}
 
 AbilityState RangedAttack::getState() const {
     return {getType(), cost_, range_, damage_, appliedStatusConfig_};
 }
 
 RangedAttack::RangedAttack(const AbilityState& state)
-    : cost_(state.cost), range_(state.range), damage_(state.power),
-      appliedStatusConfig_(state.appliedStatus.value()) {}
+    : cost_(state.cost),
+      range_(state.range),
+      damage_(state.power),
+      appliedStatusConfig_(state.appliedStatus.value()) {
+}

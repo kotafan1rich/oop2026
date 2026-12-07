@@ -10,8 +10,8 @@ constexpr bool separateLogFiles = false;
 const std::string commonLogPath = "game.log";
 const std::string informationLogPath = "info.log";
 const std::string errorsLogPath = "errors.log";
-const std::vector<std::string> logCategoryNames{
-    "PROGRAM_INFO", "GAME_INFO", "PROGRAM_ERROR", "GAME_ERROR"};
+const std::vector<std::string> logCategoryNames{"PROGRAM_INFO", "GAME_INFO",
+                                                "PROGRAM_ERROR", "GAME_ERROR"};
 const std::string programStartedLog = "Program started";
 const std::string programExitedLog = "Program exited";
 const std::string mainMenuLog = "Main menu";
@@ -23,7 +23,8 @@ const std::string loadSuccessLog = "Game loaded";
 const std::string loadFailureLog = "Load failed: ";
 const std::string programFailureLog = "Operation failed: ";
 const std::string controlsFailureLog = "Invalid controls configuration";
-const std::string visualizationFailureLog = "Invalid visualization configuration";
+const std::string visualizationFailureLog =
+    "Invalid visualization configuration";
 const std::string turnFinishedLog = "Turn finished";
 const std::string levelCreatedLog = "Level created: ";
 const std::string gameWonLog = "Game completed";
@@ -42,21 +43,35 @@ class Logger {
    private:
     LogSettings settings_;
 
-    std::string getPath(LogCategory category) const {
-        if (!SeparateFiles) return commonLogPath;
-        if (category == LogCategory::ProgramError || category == LogCategory::GameError) {
+    std::string getPath(LogLevel category) const {
+        if (!SeparateFiles) {
+            return commonLogPath;
+        }
+
+        if (category == LogLevel::ProgramError ||
+            category == LogLevel::GameError) {
             return errorsLogPath;
         }
+
         return informationLogPath;
     }
 
    public:
-    bool loadSettings() { return settings_.load(); }
+    bool loadSettings() {
+        return settings_.load();
+    }
 
-    void write(LogCategory category, const std::string& message) const {
-        if (!settings_.isEnabled(category)) return;
+    void write(LogLevel category, const std::string& message) const {
+        if (!settings_.isEnabled(category)) {
+            return;
+        }
+
         std::ofstream file(getPath(category), std::ios::app);
-        if (!file.is_open()) return;
-        file << '[' << logCategoryNames[static_cast<int>(category)] << "] " << message << '\n';
+        if (!file.is_open()) {
+            return;
+        }
+
+        file << '[' << logCategoryNames[static_cast<int>(category)] << "] "
+             << message << '\n';
     }
 };

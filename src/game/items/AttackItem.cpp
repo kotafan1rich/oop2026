@@ -3,7 +3,9 @@
 #include "game/statuses/AttackBoost.hpp"
 #include "game/units/Player.hpp"
 
-ItemType AttackItem::getType() const { return ItemType::Attack; }
+ItemType AttackItem::getType() const {
+    return ItemType::Attack;
+}
 
 bool AttackItem::use(Player& player) {
     player.addStatus(

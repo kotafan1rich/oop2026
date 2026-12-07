@@ -16,6 +16,7 @@ void SaveWriter::save(const std::string& path, const World& world,
         if (std::filesystem::is_regular_file(temporaryPath, error)) {
             std::filesystem::remove(temporaryPath, error);
         }
+
         throw;
     }
 }
@@ -23,14 +24,22 @@ void SaveWriter::save(const std::string& path, const World& world,
 void SaveWriter::writeFile(const std::string& path, const World& world,
                            const SaveInfo& info) const {
     std::ofstream file(path);
-    if (!file.is_open()) throw std::runtime_error(saveOpenErrorText);
+    if (!file.is_open()) {
+        throw std::runtime_error(saveOpenErrorText);
+    }
+
     nlohmann::json data = nlohmann::json::object();
     data[saveVersionField] = saveFormatVersion;
+
     data[saveGameField] = makeGame(info);
     data[saveWorldField] = makeWorld(world);
+
     file << data.dump(saveJsonIndentation) << '\n';
+
     file.close();
-    if (!file) throw std::runtime_error(saveWriteErrorText);
+    if (!file) {
+        throw std::runtime_error(saveWriteErrorText);
+    }
 }
 
 nlohmann::json SaveWriter::makeGame(const SaveInfo& info) const {
@@ -51,7 +60,9 @@ nlohmann::json SaveWriter::makeWorld(const World& world) const {
     nlohmann::json data = nlohmann::json::object();
     data[saveHeightField] = world.getHeight();
     data[saveWidthField] = world.getWidth();
+
     data[saveRandomField] = world.getRandomState();
+
     data[saveCellsField] = makeCells(world);
     data[savePlayerField] = makePlayer(world.getPlayer());
     data[saveRobotsField] = makeRobots(world);
@@ -67,6 +78,7 @@ nlohmann::json SaveWriter::makeCells(const World& world) const {
             cells.push_back(makeCell(world.getCell(Point(x, y)), x, y));
         }
     }
+
     return cells;
 }
 
@@ -78,15 +90,18 @@ nlohmann::json SaveWriter::makeCell(const Cell& cell, int x, int y) const {
     data[saveMovementCostField] = cell.getMovementCost();
     data[saveSeenField] = cell.isSeen();
     data[saveOccupantField] = static_cast<int>(cell.getOccupantType());
+
     data[saveStatusesField] = nlohmann::json::array();
     for (const StatusConfig& status : cell.statuses()) {
         data[saveStatusesField].push_back(makeStatusConfig(status));
     }
+
     return data;
 }
 
 nlohmann::json SaveWriter::makePlayer(const Player& player) const {
     nlohmann::json data = makeRobot(player);
+
     data[saveExperienceField] = player.getExperience();
     data[saveVisibilityRadiusField] = player.getVisibiltyRadius();
     data[saveItemsField] = makeItems(player);
@@ -97,8 +112,10 @@ nlohmann::json SaveWriter::makeRobot(const Robot& robot) const {
     nlohmann::json data = nlohmann::json::object();
     data[saveXField] = robot.getX();
     data[saveYField] = robot.getY();
+
     data[saveTeamField] = static_cast<int>(robot.getTeam());
     data[saveLevelField] = robot.getLevel();
+
     data[saveHealthField] = robot.getHealth();
     data[saveMaxHealthField] = robot.getMaxHealth();
     data[saveBaseAttackField] = robot.getBaseAttack();
@@ -106,10 +123,12 @@ nlohmann::json SaveWriter::makeRobot(const Robot& robot) const {
     data[saveEnergyField] = robot.getEnergy();
     data[saveMaxEnergyField] = robot.getMaxEnergy();
     data[saveHealCountField] = robot.getHealCount();
+
     data[saveAbilitiesField] = nlohmann::json::array();
     for (const auto& ability : robot.getAllAbilities()) {
         data[saveAbilitiesField].push_back(makeAbility(*ability));
     }
+
     data[saveStatusesField] = makeStatuses(robot.getAllStatuses());
     data[savePendingStatusesField] = makeStatuses(robot.getPendingStatuses());
     return data;
@@ -118,8 +137,11 @@ nlohmann::json SaveWriter::makeRobot(const Robot& robot) const {
 nlohmann::json SaveWriter::makeRobots(const World& world) const {
     nlohmann::json robots = nlohmann::json::array();
     for (const auto& robot : world.getRobots()) {
-        if (robot) robots.push_back(makeRobot(*robot));
+        if (robot) {
+            robots.push_back(makeRobot(*robot));
+        }
     }
+
     return robots;
 }
 
@@ -134,6 +156,7 @@ nlohmann::json SaveWriter::makeAbility(const Ability& ability) const {
     if (state.appliedStatus) {
         data[saveAppliedStatusField] = makeStatusConfig(*state.appliedStatus);
     }
+
     return data;
 }
 
@@ -157,6 +180,7 @@ nlohmann::json SaveWriter::makeStatuses(
         data[saveConsumedField] = state.consumed;
         result.push_back(data);
     }
+
     return result;
 }
 
@@ -168,14 +192,18 @@ nlohmann::json SaveWriter::makeItems(const Player& player) const {
         item[saveCountField] = player.getItemCount(type);
         items.push_back(item);
     }
+
     return items;
 }
 
 nlohmann::json SaveWriter::makeFactories(const World& world) const {
     nlohmann::json factories = nlohmann::json::array();
     for (const auto& factory : world.getFactories()) {
-        if (factory) factories.push_back(makeFactory(*factory));
+        if (factory) {
+            factories.push_back(makeFactory(*factory));
+        }
     }
+
     return factories;
 }
 
@@ -209,6 +237,7 @@ nlohmann::json SaveWriter::makeEvents(const World& world) const {
         data.push_back(makeEvent(events.front()));
         events.pop();
     }
+
     return data;
 }
 
@@ -221,5 +250,6 @@ nlohmann::json SaveWriter::makeEvent(const GameEvent& event) const {
         data[savePointField][saveXField] = event.point->getX();
         data[savePointField][saveYField] = event.point->getY();
     }
+
     return data;
 }

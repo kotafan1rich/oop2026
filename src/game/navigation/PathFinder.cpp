@@ -8,7 +8,8 @@
 
 #include "game/world/World.hpp"
 
-PathFinder::PathFinder(const World& world) : world_(world) {}
+PathFinder::PathFinder(const World& world) : world_(world) {
+}
 
 void PathFinder::buildDistanceMap(const Point& target) {
     buildDistanceMap(target, target);
@@ -120,6 +121,7 @@ Point PathFinder::getNextPoint(const Point& from) const {
 
     return bestPoint;
 }
+
 Point PathFinder::getNextPointInRadius(const Point& from, int radius) const {
     if (!ready_ || !world_.isInside(from)) {
         return from;
@@ -157,4 +159,6 @@ Point PathFinder::getNextPointInRadius(const Point& from, int radius) const {
     return bestPoint;
 }
 
-const std::vector<int>& PathFinder::getDistanceMap() { return distances_; }
+const std::vector<int>& PathFinder::getDistanceMap() {
+    return distances_;
+}

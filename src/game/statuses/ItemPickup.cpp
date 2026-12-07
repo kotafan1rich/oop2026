@@ -2,10 +2,19 @@
 
 #include "game/units/Player.hpp"
 
-ItemPickup::ItemPickup(ItemType item) : item_(item) {}
-StatusType ItemPickup::getType() const { return StatusType::ItemPickup; }
-bool ItemPickup::isExpire() const { return collected_; }
-void ItemPickup::repeat(const Status&) {}
+ItemPickup::ItemPickup(ItemType item) : item_(item) {
+}
+
+StatusType ItemPickup::getType() const {
+    return StatusType::ItemPickup;
+}
+
+bool ItemPickup::isExpire() const {
+    return collected_;
+}
+
+void ItemPickup::repeat(const Status&) {
+}
 
 void ItemPickup::apply(Player& player) {
     if (!collected_) {
@@ -19,4 +28,5 @@ StatusState ItemPickup::getState() const {
 }
 
 ItemPickup::ItemPickup(const StatusState& state)
-    : item_(static_cast<ItemType>(state.value)), collected_(state.consumed) {}
+    : item_(static_cast<ItemType>(state.value)), collected_(state.consumed) {
+}

@@ -9,7 +9,8 @@
 #include "game/statuses/Slowdown.hpp"
 
 CellStatusGenerator::CellStatusGenerator()
-    : generator_(std::random_device{}()) {}
+    : generator_(std::random_device{}()) {
+}
 
 std::string CellStatusGenerator::getRandomState() const {
     std::ostringstream state;
@@ -27,20 +28,25 @@ std::vector<Point> CellStatusGenerator::getWalkableCells(
     for (int y = 0; y < world.getHeight(); y++) {
         for (int x = 0; x < world.getWidth(); x++) {
             Point point(x, y);
-            if (world.getCell(point).isWalkable()) cells.push_back(point);
+            if (world.getCell(point).isWalkable()) {
+                cells.push_back(point);
+            }
         }
     }
+
     return cells;
 }
 
 void CellStatusGenerator::generate(World& world, int level) {
     std::vector<Point> cells = getWalkableCells(world);
     std::shuffle(cells.begin(), cells.end(), generator_);
-    int count =
-        world.getWidth() * world.getHeight() * initialStatusCellPercent / percentageBase;
+    int count = world.getWidth() * world.getHeight() *
+                initialStatusCellPercent / percentageBase;
     count += (level - 1) * statusCellsPerLevel;
     count = std::min(count, static_cast<int>(cells.size()));
-    for (int i = 0; i < count; i++) fillCell(world.getCell(cells[i]));
+    for (int i = 0; i < count; i++) {
+        fillCell(world.getCell(cells[i]));
+    }
 }
 
 void CellStatusGenerator::fillCell(Cell& cell) {
@@ -58,5 +64,7 @@ void CellStatusGenerator::fillCell(Cell& cell) {
          static_cast<int>(availableItemTypes[itemChoice(generator_)])},
     }};
     std::shuffle(statuses.begin(), statuses.end(), generator_);
-    for (int i = 0; i < count; i++) cell.addStatus(statuses[i]);
+    for (int i = 0; i < count; i++) {
+        cell.addStatus(statuses[i]);
+    }
 }

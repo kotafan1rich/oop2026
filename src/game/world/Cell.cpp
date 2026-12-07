@@ -1,19 +1,27 @@
 #include "game/world/Cell.hpp"
 
-Cell::Cell(int movementCost) : movementCost_(movementCost) {}
+Cell::Cell(int movementCost) : movementCost_(movementCost) {
+}
 
-Cell::~Cell() {}
+Cell::~Cell() {
+}
 
-TerrainType Cell::getTerrainType() const { return terrainType_; }
+TerrainType Cell::getTerrainType() const {
+    return terrainType_;
+}
 
-void Cell::setTerrainType(TerrainType type) { terrainType_ = type; }
+void Cell::setTerrainType(TerrainType type) {
+    terrainType_ = type;
+}
 
 bool Cell::isWalkable() const {
     return movementCost_ > impassableMovementCost &&
            getOccupantType() != OccupantType::Factory;
 }
 
-int Cell::getMovementCost() const { return movementCost_; }
+int Cell::getMovementCost() const {
+    return movementCost_;
+}
 
 void Cell::setMovementCost(int movementCost) {
     if (movementCost >= impassableMovementCost) {
@@ -21,15 +29,25 @@ void Cell::setMovementCost(int movementCost) {
     }
 }
 
-OccupantType Cell::getOccupantType() const { return occupant_; }
+OccupantType Cell::getOccupantType() const {
+    return occupant_;
+}
 
-void Cell::setOccupantType(OccupantType occupant) { occupant_ = occupant; }
+void Cell::setOccupantType(OccupantType occupant) {
+    occupant_ = occupant;
+}
 
-void Cell::clearOccupant() { occupant_ = OccupantType::Empty; }
+void Cell::clearOccupant() {
+    occupant_ = OccupantType::Empty;
+}
 
-const std::vector<StatusConfig>& Cell::statuses() const { return statuses_; }
+const std::vector<StatusConfig>& Cell::statuses() const {
+    return statuses_;
+}
 
-void Cell::addStatus(StatusConfig status) { statuses_.push_back(status); }
+void Cell::addStatus(StatusConfig status) {
+    statuses_.push_back(status);
+}
 
 void Cell::removeRandomStatus(std::mt19937& generator) {
     std::vector<int> candidates;
@@ -38,9 +56,11 @@ void Cell::removeRandomStatus(std::mt19937& generator) {
             candidates.push_back(i);
         }
     }
+
     if (candidates.empty()) {
         return;
     }
+
     std::uniform_int_distribution<int> choice(0, candidates.size() - 1);
     statuses_.erase(statuses_.begin() + candidates[choice(generator)]);
 }
@@ -54,10 +74,18 @@ void Cell::removeStatus(StatusType type) {
     }
 }
 
-bool Cell::hasStatus() const { return !statuses_.empty(); }
+bool Cell::hasStatus() const {
+    return !statuses_.empty();
+}
 
-void Cell::markSeen() { isSeen_ = true; }
+void Cell::markSeen() {
+    isSeen_ = true;
+}
 
-bool Cell::isSeen() const { return isSeen_; }
+bool Cell::isSeen() const {
+    return isSeen_;
+}
 
-bool Cell::isTaken() const { return occupant_ != OccupantType::Empty; }
+bool Cell::isTaken() const {
+    return occupant_ != OccupantType::Empty;
+}

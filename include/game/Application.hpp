@@ -21,7 +21,7 @@ class Application {
     template <class Generator, int Count>
     std::unique_ptr<LoadedGame> runGame(std::unique_ptr<LoadedGame> loaded);
     std::unique_ptr<LoadedGame> runMode(const std::string& mode,
-                                       std::unique_ptr<LoadedGame> loaded);
+                                        std::unique_ptr<LoadedGame> loaded);
 
    public:
     void run();

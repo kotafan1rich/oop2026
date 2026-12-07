@@ -1,10 +1,15 @@
 #include "game/statuses/Slowdown.hpp"
 
-Slowdown::Slowdown(int turns) : remainingTurns_(turns) {}
+Slowdown::Slowdown(int turns) : remainingTurns_(turns) {
+}
 
-StatusType Slowdown::getType() const { return StatusType::Slowdown; }
+StatusType Slowdown::getType() const {
+    return StatusType::Slowdown;
+}
 
-bool Slowdown::isExpire() const { return remainingTurns_ <= 0; }
+bool Slowdown::isExpire() const {
+    return remainingTurns_ <= 0;
+}
 
 void Slowdown::repeat(const Status& status) {
     if (status.getType() == getType()) {
@@ -13,7 +18,9 @@ void Slowdown::repeat(const Status& status) {
     }
 }
 
-bool Slowdown::blocksMovement() const { return !isExpire(); }
+bool Slowdown::blocksMovement() const {
+    return !isExpire();
+}
 
 void Slowdown::onTurnEnd(Robot&) {
     if (!isExpire()) {
@@ -21,7 +28,9 @@ void Slowdown::onTurnEnd(Robot&) {
     }
 }
 
-StatusState Slowdown::getState() const { return {getType(), remainingTurns_}; }
+StatusState Slowdown::getState() const {
+    return {getType(), remainingTurns_};
+}
 
-Slowdown::Slowdown(const StatusState& state)
-    : remainingTurns_(state.turns) {}
+Slowdown::Slowdown(const StatusState& state) : remainingTurns_(state.turns) {
+}

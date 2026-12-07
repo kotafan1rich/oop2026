@@ -19,7 +19,10 @@ constexpr int healthPerLevel = 10;
 constexpr int attackPerLevel = 5;
 constexpr int energyPerLevel = 5;
 
-enum class Team { Friend, Enemy };
+enum class Team {
+    Friend,
+    Enemy
+};
 
 enum class InteractResult {
     NotInteracted,

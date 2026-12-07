@@ -3,23 +3,39 @@
 #include <fstream>
 
 char Input::parseKey(const std::string& name) const {
-    if (name == spaceKeyName) return ' ';
-    if (name == tabKeyName) return '\t';
+    if (name == spaceKeyName) {
+        return ' ';
+    }
+
+    if (name == tabKeyName) {
+        return '\t';
+    }
+
     if (name.size() == 1 && name[0] >= '!' && name[0] <= '~') {
         return name[0];
     }
+
     return '\0';
 }
 
 std::string Input::keyName(char key) const {
-    if (key == ' ') return spaceKeyName;
-    if (key == '\t') return tabKeyName;
+    if (key == ' ') {
+        return spaceKeyName;
+    }
+
+    if (key == '\t') {
+        return tabKeyName;
+    }
+
     return std::string(1, key);
 }
 
-Input::Input(Terminal& terminal) : terminal_(terminal) { setDefaultBindings(); }
+Input::Input(Terminal& terminal) : terminal_(terminal) {
+    setDefaultBindings();
+}
 
-Input::~Input() {}
+Input::~Input() {
+}
 
 void Input::setDefaultBindings() {
     bindings_ = {
@@ -41,18 +57,30 @@ void Input::setDefaultBindings() {
 
 bool Input::loadBindings(const std::string& path) {
     setDefaultBindings();
+
     std::ifstream file(path);
-    if (!file.is_open()) return false;
+    if (!file.is_open()) {
+        return false;
+    }
 
     try {
         nlohmann::json document = nlohmann::json::parse(file);
         const nlohmann::json& bindings = document.at(bindingsJsonField);
-        if (!bindings.is_array() || file.bad()) return false;
+        if (!bindings.is_array() || file.bad()) {
+            return false;
+        }
+
         std::vector<KeyBinding> loadedBindings;
         for (const nlohmann::json& binding : bindings) {
-            if (!readBinding(binding, loadedBindings)) return false;
+            if (!readBinding(binding, loadedBindings)) {
+                return false;
+            }
         }
-        if (loadedBindings.size() != bindings_.size()) return false;
+
+        if (loadedBindings.size() != bindings_.size()) {
+            return false;
+        }
+
         bindings_ = loadedBindings;
         return true;
     } catch (const nlohmann::json::exception&) {
@@ -62,28 +90,41 @@ bool Input::loadBindings(const std::string& path) {
 
 bool Input::readBinding(const nlohmann::json& data,
                         std::vector<KeyBinding>& loadedBindings) const {
-    if (!data.is_object() || data.size() != 2) return false;
+    if (!data.is_object() || data.size() != 2) {
+        return false;
+    }
+
     const nlohmann::json& command = data.at(commandJsonField);
     const nlohmann::json& keyText = data.at(keyJsonField);
-    if (!command.is_string() || !keyText.is_string()) return false;
+    if (!command.is_string() || !keyText.is_string()) {
+        return false;
+    }
+
     char key = parseKey(keyText.get<std::string>());
-    if (key == '\0') return false;
+    if (key == '\0') {
+        return false;
+    }
+
     return addBinding(command.get<std::string>(), key, loadedBindings);
 }
 
 bool Input::addBinding(const std::string& commandName, char key,
                        std::vector<KeyBinding>& loadedBindings) const {
     for (const KeyBinding& binding : bindings_) {
-        if (binding.name != commandName) continue;
+        if (binding.name != commandName) {
+            continue;
+        }
 
         for (const KeyBinding& loaded : loadedBindings) {
             if (loaded.command == binding.command || loaded.key == key) {
                 return false;
             }
         }
+
         loadedBindings.push_back({binding.name, binding.command, key});
         return true;
     }
+
     return false;
 }
 
@@ -106,19 +147,33 @@ std::string Input::getControlsHint() const {
 
 std::string Input::getKeyName(Command command) const {
     for (const KeyBinding& binding : bindings_) {
-        if (binding.command == command) return keyName(binding.key);
+        if (binding.command == command) {
+            return keyName(binding.key);
+        }
     }
+
     return {};
 }
 
-Command Input::getCommand() const { return getCommand(terminal_.readChar()); }
+Command Input::getCommand() const {
+    return getCommand(terminal_.readChar());
+}
 
 Command Input::getCommand(char key) const {
-    if (key == '\0') return Command::Quit;
-    if (key == '\n') return Command::Enter;
-    for (const KeyBinding& binding : bindings_) {
-        if (binding.key == key) return binding.command;
+    if (key == '\0') {
+        return Command::Quit;
     }
+
+    if (key == '\n') {
+        return Command::Enter;
+    }
+
+    for (const KeyBinding& binding : bindings_) {
+        if (binding.key == key) {
+            return binding.command;
+        }
+    }
+
     return Command::None;
 }
 

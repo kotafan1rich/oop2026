@@ -1,3 +1,15 @@
 BasedOnStyle: Google
 IndentWidth: 4
 ContinuationIndentWidth: 4
+ColumnLimit: 80
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortEnumsOnASingleLine: false
+InsertBraces: true
+SeparateDefinitionBlocks: Always
+SortIncludes: Never
+BreakStringLiterals: false
+FixNamespaceComments: false

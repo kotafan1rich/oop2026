@@ -40,6 +40,7 @@ char Terminal::readChar() const {
     if (read(STDIN_FILENO, &c, 1) != 1) {
         c = '\0';
     }
+
     return c;
 }
 

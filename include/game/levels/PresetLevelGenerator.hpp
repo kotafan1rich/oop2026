@@ -12,8 +12,8 @@ constexpr int initialFactorySpawnInterval = 20;
 
 const Point initialFactoryPosition(27, 27);
 const std::vector<Point> initialEnemyPositions{Point(16, 16), Point(11, 16)};
-const std::vector<Point> initialFriendlyPositions{
-    Point(3, 1), Point(15, 10), Point(24, 24)};
+const std::vector<Point> initialFriendlyPositions{Point(3, 1), Point(15, 10),
+                                                  Point(24, 24)};
 
 class PresetLevelGenerator {
    private:

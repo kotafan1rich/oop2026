@@ -9,7 +9,8 @@
 #include "game/save/SaveFormat.hpp"
 
 constexpr int maximumSavedNumber = std::numeric_limits<int>::max() / 4;
-constexpr int maximumSavedMovementCost = maximumSavedNumber / (maxHeight * maxWidth);
+constexpr int maximumSavedMovementCost =
+    maximumSavedNumber / (maxHeight * maxWidth);
 constexpr int maximumSavedLevel = 1000000;
 constexpr int maximumSavedItems = 1000000;
 constexpr int maximumSavedEffects = 100000;
@@ -29,9 +30,11 @@ class SaveReader {
     int readInt(const nlohmann::json& data, const std::string& field,
                 int minimum, int maximum) const;
     bool readBool(const nlohmann::json& data, const std::string& field) const;
-    std::string readString(const nlohmann::json& data, const std::string& field) const;
+    std::string readString(const nlohmann::json& data,
+                           const std::string& field) const;
     const nlohmann::json& readArray(const nlohmann::json& data,
-                                    const std::string& field, int maximum) const;
+                                    const std::string& field,
+                                    int maximum) const;
     SaveInfo readInfo(const nlohmann::json& data) const;
     void validateInfo(const SaveInfo& info) const;
     void validateGenerator(const SaveInfo& info) const;
@@ -42,7 +45,8 @@ class SaveReader {
     Point readPoint(const nlohmann::json& data, const World& world) const;
     void readPlayer(const nlohmann::json& data, World& world) const;
     void readRobots(const nlohmann::json& data, World& world) const;
-    void readRobot(const nlohmann::json& data, Robot& robot, const World& world) const;
+    void readRobot(const nlohmann::json& data, Robot& robot,
+                   const World& world) const;
     void readRobotStats(const nlohmann::json& data, Robot& robot) const;
     void readItems(const nlohmann::json& data, Player& player) const;
     void readFactories(const nlohmann::json& data, World& world) const;
@@ -62,8 +66,9 @@ class SaveReader {
                          std::vector<long long>& totals) const;
     std::unique_ptr<Status> makeStatus(const StatusState& state) const;
     void readStatuses(const nlohmann::json& data, Robot& robot,
-                       const std::string& field, bool pending) const;
+                      const std::string& field, bool pending) const;
 
    public:
-    std::unique_ptr<LoadedGame> load(const std::string& path = saveFilePath) const;
+    std::unique_ptr<LoadedGame> load(
+        const std::string& path = saveFilePath) const;
 };
