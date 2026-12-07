@@ -8,8 +8,8 @@
 #include <algorithm>
 
 template <class LevelGenerator, int LevelCount, class Visualization>
-Game<LevelGenerator, LevelCount, Visualization>::Game(int height, int width)
-    : input_(terminal_),
+Game<LevelGenerator, LevelCount, Visualization>::Game(int height, int width, Logger<>& logger)
+    : logger_(logger), input_(terminal_),
       height_(std::clamp(height, minHeight, maxHeight)),
       width_(std::clamp(width, minWidth, maxWidth)),
       abilityMenu_(terminal_, input_) {
@@ -21,8 +21,8 @@ template <class LevelGenerator, int LevelCount, class Visualization>
 Game<LevelGenerator, LevelCount, Visualization>::~Game() {}
 
 template <class LevelGenerator, int LevelCount, class Visualization>
-Game<LevelGenerator, LevelCount, Visualization>::Game(LoadedGame loaded)
-    : input_(terminal_), height_(loaded.info.height), width_(loaded.info.width),
+Game<LevelGenerator, LevelCount, Visualization>::Game(LoadedGame loaded, Logger<>& logger)
+    : logger_(logger), input_(terminal_), height_(loaded.info.height), width_(loaded.info.width),
       currentLevel_(loaded.info.levelNumber), totalLevels_(loaded.info.levelCount),
       loaded_(true), world_(std::move(loaded.world)), abilityMenu_(terminal_, input_) {
     if (!world_) throw std::invalid_argument(loadModeErrorText);
@@ -50,6 +50,7 @@ void Game<LevelGenerator, LevelCount, Visualization>::createLevel() {
     player->setPosition(start);
     nextWorld->addPlayer(std::move(player));
     world_ = std::move(nextWorld);
+    logger_.write(LogCategory::GameInfo, levelCreatedLog + std::to_string(currentLevel_));
 }
 
 template <class LevelGenerator, int LevelCount, class Visualization>
@@ -68,6 +69,7 @@ WorldView Game<LevelGenerator, LevelCount, Visualization>::buildView() const {
 template <class LevelGenerator, int LevelCount, class Visualization>
 void Game<LevelGenerator, LevelCount, Visualization>::loadControls() {
     if (!input_.loadBindings(controlsConfigPath)) {
+        logger_.write(LogCategory::ProgramError, controlsFailureLog);
         terminal_.draw(controlsLoadErrorText);
         terminal_.readChar();
     }
@@ -95,7 +97,9 @@ void Game<LevelGenerator, LevelCount, Visualization>::saveGame() {
         SaveWriter writer;
         writer.save(saveFilePath, *world_, getSaveInfo());
         renderer_.setMessage(saveSuccessText);
-    } catch (const std::exception&) {
+        logger_.write(LogCategory::ProgramInfo, saveSuccessLog);
+    } catch (const std::exception& error) {
+        logger_.write(LogCategory::ProgramError, saveFailureLog + error.what());
         renderer_.setMessage(saveFailureText);
     }
 }
@@ -103,10 +107,12 @@ void Game<LevelGenerator, LevelCount, Visualization>::saveGame() {
 template <class LevelGenerator, int LevelCount, class Visualization>
 bool Game<LevelGenerator, LevelCount, Visualization>::loadGame() {
     try {
+        logger_.write(LogCategory::ProgramInfo, loadAttemptLog);
         SaveReader reader;
         pendingLoad_ = reader.load();
         return true;
-    } catch (const std::exception&) {
+    } catch (const std::exception& error) {
+        logger_.write(LogCategory::ProgramError, loadFailureLog + error.what());
         renderer_.setMessage(loadFailureText);
         return false;
     }
@@ -124,8 +130,10 @@ template <class LevelGenerator, int LevelCount, class Visualization>
 void Game<LevelGenerator, LevelCount, Visualization>::showLevelResult(LevelResult result) {
     if (result == LevelResult::Completed) {
         renderer_.setMessage(gameCompletedText);
+        logger_.write(LogCategory::GameInfo, gameWonLog);
     } else if (result == LevelResult::Defeat) {
         renderer_.setMessage(playerDefeatedText);
+        logger_.write(LogCategory::GameInfo, gameLostLog);
     }
     terminal_.draw(renderWorld());
     terminal_.readChar();
@@ -135,7 +143,11 @@ template <class LevelGenerator, int LevelCount, class Visualization>
 std::unique_ptr<LoadedGame> Game<LevelGenerator, LevelCount, Visualization>::Run() {
     loadControls();
     bool visualizationLoaded = renderer_.loadSettings();
-    if (!visualizationLoaded) renderer_.setMessage(visualizationLoadErrorText);
+    if (!visualizationLoaded) {
+        renderer_.setMessage(visualizationLoadErrorText);
+        logger_.write(LogCategory::ProgramError, visualizationFailureLog);
+    }
+    if (loaded_) logger_.write(LogCategory::ProgramInfo, loadSuccessLog);
     if (loaded_ && visualizationLoaded) renderer_.setMessage(loadSuccessText);
     if (!loaded_ && !chooseAbility()) return nullptr;
     while (playLevel()) {
@@ -165,6 +177,7 @@ bool Game<LevelGenerator, LevelCount, Visualization>::playLevel() {
         if (result == LevelResult::InProgress && turnEnded) {
             world_->moveBots();
             result = world_->endTurn();
+            logger_.write(LogCategory::GameInfo, turnFinishedLog);
         }
     }
     return true;
@@ -216,13 +229,13 @@ template <class LevelGenerator, int LevelCount, class Visualization>
 bool Game<LevelGenerator, LevelCount, Visualization>::movePlayer(Command command) {
     switch (command) {
         case Command::Up:
-            return world_->movePlayer(0, -1);
+            return tryMovePlayer(0, -1);
         case Command::Right:
-            return world_->movePlayer(1, 0);
+            return tryMovePlayer(1, 0);
         case Command::Down:
-            return world_->movePlayer(0, 1);
+            return tryMovePlayer(0, 1);
         case Command::Left:
-            return world_->movePlayer(-1, 0);
+            return tryMovePlayer(-1, 0);
         default:
             return false;
     }
@@ -238,8 +251,7 @@ bool Game<LevelGenerator, LevelCount, Visualization>::useAbility() {
     switch (abilityType) {
         case AbilityType::Heal:
         case AbilityType::Splash:
-            return world_->useAbility(world_->getPlayer(), abilityType,
-                                     std::nullopt);
+            return applyAbility(abilityType, std::nullopt);
 
         case AbilityType::RangedAttack:
         case AbilityType::Teleport: {
@@ -250,7 +262,7 @@ bool Game<LevelGenerator, LevelCount, Visualization>::useAbility() {
             std::optional<Point> target =
                 choosePointInRadius(ability->get().range());
             if (pendingLoad_) return false;
-            return world_->useAbility(world_->getPlayer(), abilityType, target);
+            return applyAbility(abilityType, target);
         }
         default:
             break;
@@ -317,7 +329,11 @@ bool Game<LevelGenerator, LevelCount, Visualization>::moveTarget(Point& point, c
             return false;
     }
     Point next(x, y);
-    if (!world_->isInside(next) || center.dist(next) > radius) return false;
+    if (!world_->isInside(next) || center.dist(next) > radius) {
+        logger_.write(LogCategory::GameError, targetFailureLog +
+            std::to_string(x) + "," + std::to_string(y));
+        return false;
+    }
     point = next;
     return true;
 }
@@ -336,6 +352,8 @@ void Game<LevelGenerator, LevelCount, Visualization>::handleGameEvents() {
     while (event) {
         switch (event->eventType) {
             case EvnetType::LevelUp:
+                logger_.write(LogCategory::GameInfo, rankIncreasedLog +
+                    std::to_string(world_->getPlayer().getLevel()));
                 if (!chooseAbility()) {
                     world_->pushEvent(*event);
                     return;
@@ -359,8 +377,12 @@ bool Game<LevelGenerator, LevelCount, Visualization>::chooseAbility() {
     auto ability = player.getAbility(abilityType);
     if (ability) {
         player.upgradeAbility(abilityType);
+        logger_.write(LogCategory::GameInfo, abilityUpgradedLog +
+            std::to_string(static_cast<int>(abilityType)));
     } else {
         addAbility(abilityType);
+        logger_.write(LogCategory::GameInfo, abilityAddedLog +
+            std::to_string(static_cast<int>(abilityType)));
     }
     return true;
 }
@@ -386,4 +408,33 @@ std::unique_ptr<Ability> Game<LevelGenerator, LevelCount, Visualization>::create
             return std::make_unique<Teleport>();
     }
     throw std::invalid_argument("Unknown ability type");
+}
+
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::tryMovePlayer(int dx, int dy) {
+    Point from = world_->getPlayer().getPosition();
+    bool moved = world_->movePlayer(dx, dy);
+    if (moved) {
+        Point to = world_->getPlayer().getPosition();
+        logger_.write(LogCategory::GameInfo, movementLog +
+            std::to_string(from.getX()) + "," + std::to_string(from.getY()) + " -> " +
+            std::to_string(to.getX()) + "," + std::to_string(to.getY()));
+    } else {
+        logger_.write(LogCategory::GameError, movementFailureLog +
+            std::to_string(from.getX() + dx) + "," + std::to_string(from.getY() + dy));
+    }
+    return moved;
+}
+
+template <class LevelGenerator, int LevelCount, class Visualization>
+bool Game<LevelGenerator, LevelCount, Visualization>::applyAbility(
+    AbilityType type, std::optional<Point> target) {
+    bool used = world_->useAbility(world_->getPlayer(), type, target);
+    if (!target && (type == AbilityType::RangedAttack || type == AbilityType::Teleport)) {
+        return used;
+    }
+    std::string ability = std::to_string(static_cast<int>(type));
+    if (used) logger_.write(LogCategory::GameInfo, abilityUsedLog + ability);
+    else logger_.write(LogCategory::GameError, abilityFailureLog + ability);
+    return used;
 }

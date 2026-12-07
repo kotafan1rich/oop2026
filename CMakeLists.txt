@@ -10,6 +10,7 @@ find_package(nlohmann_json CONFIG REQUIRED)
 add_executable(game
     src/main.cpp
     src/game/Application.cpp
+    src/game/logging/LogSettings.cpp
     src/game/RandomState.cpp
     src/game/save/SaveReader.cpp
     src/game/save/SaveReaderUnits.cpp

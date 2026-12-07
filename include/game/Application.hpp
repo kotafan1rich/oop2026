@@ -4,6 +4,7 @@
 #include <string>
 
 #include "game/menu/MainMenu.hpp"
+#include "game/logging/Logger.hpp"
 #include "game/save/LoadedGame.hpp"
 
 const std::string invalidGameModeText = "Unknown game mode";
@@ -15,6 +16,8 @@ constexpr int fileLevelCount = 2;
 
 class Application {
    private:
+    Logger<> logger_;
+
     template <class Generator, int Count>
     std::unique_ptr<LoadedGame> runGame(std::unique_ptr<LoadedGame> loaded);
     std::unique_ptr<LoadedGame> runMode(const std::string& mode,

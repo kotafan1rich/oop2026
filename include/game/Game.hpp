@@ -6,6 +6,7 @@
 #include <string>
 
 #include "game/menu/AbilityMenu.hpp"
+#include "game/logging/Logger.hpp"
 #include "game/save/SaveWriter.hpp"
 #include "game/save/SaveReader.hpp"
 #include "game/view/WorldViewBuilder.hpp"
@@ -31,6 +32,7 @@ const std::string loadFailureText = "Ошибка загрузки";
 template <class LevelGenerator, int LevelCount, class Visualization = Renderer>
 class Game {
    private:
+    Logger<>& logger_;
     Terminal terminal_;
     Visualization renderer_;
     Input input_;
@@ -54,6 +56,8 @@ class Game {
     void createLevel();
     bool playLevel();
     bool movePlayer(Command command);
+    bool tryMovePlayer(int dx, int dy);
+    bool applyAbility(AbilityType type, std::optional<Point> target);
     bool isLastLevel() const;
     WorldView buildView() const;
     std::string renderWorld();
@@ -64,8 +68,8 @@ class Game {
                     Command command);
 
    public:
-    Game(int height, int width);
-    explicit Game(LoadedGame loaded);
+    Game(int height, int width, Logger<>& logger);
+    Game(LoadedGame loaded, Logger<>& logger);
     ~Game();
 
     Game(const Game&) = delete;

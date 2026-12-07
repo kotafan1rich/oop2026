@@ -12,10 +12,10 @@
 template <class Generator, int Count>
 std::unique_ptr<LoadedGame> Application::runGame(std::unique_ptr<LoadedGame> loaded) {
     if (loaded) {
-        Game<Generator, Count, FileRenderer> game(std::move(*loaded));
+        Game<Generator, Count, FileRenderer> game(std::move(*loaded), logger_);
         return game.Run();
     }
-    Game<Generator, Count, FileRenderer> game(initialWorldHeight, initialWorldWidth);
+    Game<Generator, Count, FileRenderer> game(initialWorldHeight, initialWorldWidth, logger_);
     return game.Run();
 }
 
@@ -31,23 +31,33 @@ std::unique_ptr<LoadedGame> Application::runMode(
 void Application::run() {
     std::string mode;
     std::string message;
+    if (!logger_.loadSettings()) message = logConfigErrorText + "\n\n";
+    logger_.write(LogCategory::ProgramInfo, programStartedLog);
     std::unique_ptr<LoadedGame> loaded;
     while (true) {
         if (mode.empty()) {
+            logger_.write(LogCategory::ProgramInfo, mainMenuLog);
             MainMenu menu;
             mode = menu.choose(message);
         }
-        if (mode == exitModeName) return;
+        if (mode == exitModeName) {
+            logger_.write(LogCategory::ProgramInfo, programExitedLog);
+            return;
+        }
         message.clear();
         try {
             if (mode == loadModeName) {
+                logger_.write(LogCategory::ProgramInfo, loadAttemptLog);
                 SaveReader reader;
                 loaded = reader.load();
                 mode = loaded->info.generator.mode;
+            } else if (!loaded) {
+                logger_.write(LogCategory::ProgramInfo, newGameLog + mode);
             }
             loaded = runMode(mode, std::move(loaded));
             mode = loaded ? loaded->info.generator.mode : std::string();
         } catch (const std::exception& error) {
+            logger_.write(LogCategory::ProgramError, programFailureLog + error.what());
             message = menuErrorText + error.what() + "\n\n";
             loaded.reset();
             mode.clear();
