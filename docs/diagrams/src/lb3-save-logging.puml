@@ -1,0 +1,73 @@
+@startuml
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty members
+skinparam class {
+  BackgroundColor #DCE6F4
+  BorderColor #354A63
+  ArrowColor #354A63
+}
+
+class Application
+class Game <<template>> {
+  - getSaveInfo() const : SaveInfo
+  - saveGame() : void
+  - loadGame() : bool
+}
+class SaveWriter {
+  + save(path, world, info) const : void
+}
+class SaveReader {
+  + load(path) const : unique_ptr<LoadedGame>
+}
+class LoadedGame <<struct>> {
+  + world : unique_ptr<World>
+  + info : SaveInfo
+}
+class SaveInfo <<struct>> {
+  + levelNumber / levelCount : int
+  + height / width : int
+  + backlightMode : int
+}
+class LevelGeneratorState <<struct>> {
+  + mode : string
+  + filePath : string
+  + randomState : string
+  + statusRandomState : string
+}
+class World
+class Logger <<template>> {
+  + loadSettings() : bool
+  + write(LogLevel, message) const : void
+}
+class LogSettings <<struct>> {
+  + programInfo / gameInfo : bool
+  + programError / gameError : bool
+  + load() : bool
+  + isEnabled(LogLevel) const : bool
+}
+
+Game ..> SaveWriter : сохраняет
+Game ..> SaveReader : загружает
+Application ..> SaveReader : загрузка из меню
+SaveWriter ..> World : читает
+SaveWriter ..> SaveInfo : записывает
+SaveReader ..> LoadedGame : восстанавливает
+LoadedGame *-- World : world
+LoadedGame *-- SaveInfo : info
+SaveInfo *-- LevelGeneratorState : generator
+Application *-- Logger : logger_
+Game --> Logger : logger_ (ссылка)
+Logger *-- LogSettings : settings_
+
+legend bottom
+  SaveReader проверяет отдельный мир перед заменой игры.
+  Сохранение и загрузка используют JSON версии 2.
+  save читает world (const World&) и info (const SaveInfo&).
+  Параметр Logger: SeparateFiles = separateLogFiles.
+  Application владеет Logger<> и передаёт его в Game.
+  SeparateFiles = false: game.log; true: info.log и errors.log.
+endlegend
+@enduml

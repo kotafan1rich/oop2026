@@ -1,0 +1,90 @@
+@startuml
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty members
+skinparam class {
+  BackgroundColor #DCE6F4
+  BorderColor #354A63
+  ArrowColor #354A63
+}
+
+class Application {
+  + run() : void
+  - runGame<Generator, Count>()
+  - runMode()
+}
+class MainMenu {
+  + choose(message) : string
+  - chooseMode() : string
+}
+class Game <<template>> {
+  - currentLevel_ : int
+  - totalLevels_ : int
+  + Run() : unique_ptr<LoadedGame>
+  - createLevel() : void
+  - playLevel() : bool
+  - isLastLevel() const : bool
+}
+class PresetLevelGenerator {
+  + generate(world, level) : Point
+  + getState() const : state
+  + restoreState(state) : void
+}
+class RandomLevelGenerator {
+  + generate(world, level) : Point
+  + getState() const : state
+  + restoreState(state) : void
+}
+class FileLevelGenerator {
+  - path_ : string
+  + generate(world, level) : Point
+  + getState() const : state
+  + restoreState(state) : void
+}
+class CellStatusGenerator {
+  + generate(world, level) : void
+  + getRandomState() const : string
+  + setRandomState(state) : void
+}
+class World {
+  + takePlayer() : unique_ptr<Player>
+  + addPlayer(unique_ptr<Player>) : void
+  + getLevelResult() const : LevelResult
+  + endTurn() : LevelResult
+}
+class Player {
+  + prepareForLevel() : void
+}
+enum LevelResult {
+  InProgress
+  Completed
+  Defeat
+}
+
+Application .left.> MainMenu : меню
+Application .down.> Game : создаёт и запускает
+Game *-down- "1" World : world_
+Game ..> PresetLevelGenerator
+Game ..> RandomLevelGenerator
+Game ..> FileLevelGenerator
+PresetLevelGenerator -[hidden]down-> RandomLevelGenerator
+RandomLevelGenerator -[hidden]down-> FileLevelGenerator
+PresetLevelGenerator *-- CellStatusGenerator : statusGenerator_
+RandomLevelGenerator *-- CellStatusGenerator : statusGenerator_
+World *-- "0..1" Player : player_
+World ..> LevelResult
+Game ..> LevelResult
+
+legend bottom
+  Показаны основные новые и изменённые методы.
+  state обозначает LevelGeneratorState.
+  Параметры Game: LevelGenerator, LevelCount,
+  Visualization = Renderer.
+  Game хранит один генератор выбранного типа.
+  Генераторы не имеют общего базового класса.
+  LevelCount = 0 задаёт бесконечную игру.
+  При переходе Player переносится в новый World.
+endlegend
+@enduml

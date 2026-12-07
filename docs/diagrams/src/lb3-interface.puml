@@ -1,0 +1,75 @@
+@startuml
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty members
+skinparam class {
+  BackgroundColor #DCE6F4
+  BorderColor #354A63
+  ArrowColor #354A63
+}
+
+class Game <<template>> {
+  + processCommand(const Command&) : bool
+  - buildView() const : WorldView
+  - renderWorld() : string
+}
+class Input {
+  - bindings_ : vector<KeyBinding>
+  + loadBindings(path) : bool
+  + getCommand() const : Command
+  + getControlsHint() const : string
+}
+enum Command {
+  Up / Down / Left / Right
+  Use / Wait / Quit
+  Save / Load
+}
+class WorldViewBuilder {
+  + build(const World&) const : WorldView
+}
+class World
+class WorldView <<struct>> {
+  height / width
+  cells / robots
+  player
+  levelNumber / levelCount
+}
+class Renderer {
+  - settings_ : vector<RenderModeSettings>
+  + renderWorld(view, mode) : string
+  + loadSettings() : bool
+  # setDefaultSettings() : void
+  # setSettings(settings) : void
+}
+class FileRenderer {
+  + loadSettings() : bool
+}
+class RenderModeSettings <<struct>> {
+  + objects : vector<RenderCell>
+  + blockedBackground : Color
+  + statusBackground : Color
+}
+
+Game *-- Input : input_
+Input ..> Command : возвращает
+Game ..> Command : обрабатывает
+Game *-- WorldViewBuilder : viewBuilder_
+WorldViewBuilder ..> World : читает
+WorldViewBuilder ..> WorldView : формирует
+Renderer ..> WorldView : отображает
+FileRenderer --|> Renderer
+Renderer *-- RenderModeSettings : settings_
+Game ..> Renderer : Visualization
+Game ..> FileRenderer : Visualization
+
+legend bottom
+  Показаны основные изменения ввода и визуализации.
+  В Command перечислены только некоторые команды.
+  Game хранит один объект типа Visualization.
+  view имеет тип WorldView, mode — BacklightMode.
+  Application выбирает FileRenderer при запуске игры.
+  Renderer получает WorldView без доступа к World.
+endlegend
+@enduml
